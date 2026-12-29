@@ -3,12 +3,13 @@
 #ifndef PLATFORM_LINUX
 #include <Stream.h>
 #else
+#include <iostream>
 
 namespace tinyhttp {
 
 /**
- * @brief We provide the Stream class so that it complies outside of the Arduino Environment. 
- * 
+ * @brief We provide the Stream class so that it complies outside of the Arduino Environment.
+ *
  */
 class Stream {
   public:
@@ -27,8 +28,8 @@ void delay(int n){
 
 /**
  * @brief We use the SerialDef class to be able to provide Serail, Serial1 and Serial2 outside of the
- * Arduino environment;  
- * 
+ * Arduino environment;
+ *
  */
 class SerialDef : public Stream {
   public:
@@ -70,9 +71,9 @@ SerialDef Serial2;
 const int WL_CONNECTED = 1;
 
 /**
- * @brief We provide the WiFi class, so that the demo applcations can be compiled outside of the 
+ * @brief We provide the WiFi class, so that the demo applcations can be compiled outside of the
  * Arduino Environment.
- * 
+ *
  */
 class WifiMock {
   public:
