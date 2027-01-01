@@ -24,9 +24,10 @@ project(
   add_subdirectory(src)
 
 
-# Testing only available if this is the main app
-# Emergency override MODERN_CMAKE_BUILD_TESTING provided as well
-#if((CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME OR MODERN_CMAKE_BUILD_TESTING)
-#   AND BUILD_TESTING)
-#  add_subdirectory(tests)
-#endif()
+# Tests are only built if this is the main project: deactivate with -DBUILD_TESTING=OFF
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+  include(CTest)
+  if(BUILD_TESTING)
+    add_subdirectory(tests)
+  endif()
+endif()
