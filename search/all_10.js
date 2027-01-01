@@ -2,7 +2,7 @@ var searchData=
 [
   ['ticker_0',['ticker',['../classtinyhttp_1_1_ticker.html',1,'tinyhttp::Ticker'],['../classtinyhttp_1_1_ticker.html#a208f208fd80124b5bce186bb92f0eb17',1,'tinyhttp::Ticker::Ticker()']]],
   ['tickerentry_1',['TickerEntry',['../structtinyhttp_1_1_ticker_entry.html',1,'tinyhttp']]],
-  ['tinyhttp_20media_20server_2',['TinyHttp (Media) Server',['../index.html',1,'']]],
+  ['tinyhttp_2',['TinyHttp',['../index.html',1,'']]],
   ['tinyhttp_3a_3anetwork_3',['network',['../namespacetinyhttp_1_1network.html',1,'tinyhttp']]],
   ['tobinary_4',['toBinary',['../classtinyhttp_1_1_str_view.html#a938f6009e0ff6599d6158d5123d33d87',1,'tinyhttp::StrView']]],
   ['todouble_5',['toDouble',['../classtinyhttp_1_1_str_view.html#a5ec9c26e9ca076e7c64726dbb548b2b7',1,'tinyhttp::StrView']]],

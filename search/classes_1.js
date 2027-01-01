@@ -8,5 +8,6 @@ var searchData=
   ['extensionsdbase_5',['ExtensionSDBase',['../classtinyhttp_1_1_extension_s_d_base.html',1,'tinyhttp']]],
   ['extensionsdstreamed_6',['ExtensionSDStreamed',['../classtinyhttp_1_1_extension_s_d_streamed.html',1,'tinyhttp']]],
   ['extensionstream_7',['ExtensionStream',['../classtinyhttp_1_1_extension_stream.html',1,'tinyhttp']]],
-  ['extensionstreambasic_8',['ExtensionStreamBasic',['../classtinyhttp_1_1_extension_stream_basic.html',1,'tinyhttp']]]
+  ['extensionstreambasic_8',['ExtensionStreamBasic',['../classtinyhttp_1_1_extension_stream_basic.html',1,'tinyhttp']]],
+  ['extensionwebsocket_9',['ExtensionWebSocket',['../classtinyhttp_1_1_extension_web_socket.html',1,'tinyhttp']]]
 ];

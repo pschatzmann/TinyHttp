@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['end_0',['end',['../classtinyhttp_1_1_http_chunk_reader.html#ad5e3d42ac1fb3a23510c33e9238cb0bc',1,'tinyhttp::HttpChunkReader::end()'],['../classtinyhttp_1_1_http_server.html#ad7925a878b142d60e709f08b808851e7',1,'tinyhttp::HttpServer::end()']]],
+  ['end_0',['end',['../classtinyhttp_1_1_http_chunk_reader.html#ad5e3d42ac1fb3a23510c33e9238cb0bc',1,'tinyhttp::HttpChunkReader::end()'],['../classtinyhttp_1_1_http_web_socket_client.html#a0d843d67166fc1b5cc591786e5ea97d0',1,'tinyhttp::HttpWebSocketClient::end()'],['../classtinyhttp_1_1_http_server.html#ad7925a878b142d60e709f08b808851e7',1,'tinyhttp::HttpServer::end()']]],
   ['endclient_1',['endClient',['../classtinyhttp_1_1_http_server.html#a5d63c8f7170d736f3623f6d9c99cc5aa',1,'tinyhttp::HttpServer']]],
   ['endoffirstline_2',['endOfFirstLine',['../classtinyhttp_1_1_http_streamed_multi_output.html#abb928d2ba5dad4c270d4de087896cf1a',1,'tinyhttp::HttpStreamedMultiOutput']]],
   ['endswith_3',['endsWith',['../classtinyhttp_1_1_str_view.html#a1bf69de9877617a6a1e26c468826164b',1,'tinyhttp::StrView']]],

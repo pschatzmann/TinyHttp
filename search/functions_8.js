@@ -11,7 +11,8 @@ var searchData=
   ['ishistoryactive_8',['isHistoryActive',['../classtinyhttp_1_1_http_streamed_multi_output.html#a30ebbb2cfedc50e30c42d62f72504c3b',1,'tinyhttp::HttpStreamedMultiOutput']]],
   ['isinteger_9',['isInteger',['../classtinyhttp_1_1_str_view.html#ae21639b7070a069a7732e1d2927e2bda',1,'tinyhttp::StrView']]],
   ['isonheap_10',['isonheap',['../classtinyhttp_1_1_str.html#a533d85a474d8c1a3ebab6519ef26828c',1,'tinyhttp::Str::isOnHeap()'],['../classtinyhttp_1_1_str_view.html#ae86287bc96863121461b591c4708a0da',1,'tinyhttp::StrView::isOnHeap()']]],
-  ['isopen_11',['isOpen',['../classtinyhttp_1_1_extension_stream.html#a3318d9bb3ef5b5136909f8e8ddd6fbc5',1,'tinyhttp::ExtensionStream']]],
+  ['isopen_11',['isopen',['../classtinyhttp_1_1_http_web_socket_client.html#a5f536545516501e568185b61f4c5b037',1,'tinyhttp::HttpWebSocketClient::isOpen()'],['../classtinyhttp_1_1_extension_stream.html#a3318d9bb3ef5b5136909f8e8ddd6fbc5',1,'tinyhttp::ExtensionStream::isOpen()'],['../classtinyhttp_1_1_extension_web_socket.html#acb7eb3167bfba49f029dc5d929b93eb3',1,'tinyhttp::ExtensionWebSocket::isOpen()'],['../classtinyhttp_1_1_http_web_socket.html#afe1175be616aeb232390f06f456dfd3a',1,'tinyhttp::HttpWebSocket::isOpen()']]],
   ['issamemime_12',['isSameMime',['../classtinyhttp_1_1_http_server.html#acce7e0a0dc61dfae86c17288d52f78bf',1,'tinyhttp::HttpServer']]],
-  ['isvalidstatus_13',['isValidStatus',['../classtinyhttp_1_1_http_header.html#a1c387a2f7d403263ac20f54cd7118fa8',1,'tinyhttp::HttpHeader']]]
+  ['isutf8_13',['isUTF8',['../classtinyhttp_1_1_http_web_socket.html#a2d1382efbd83e364833f27fd73dd1cbd',1,'tinyhttp::HttpWebSocket']]],
+  ['isvalidstatus_14',['isValidStatus',['../classtinyhttp_1_1_http_header.html#a1c387a2f7d403263ac20f54cd7118fa8',1,'tinyhttp::HttpHeader']]]
 ];

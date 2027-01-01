@@ -10,5 +10,6 @@ var searchData=
   ['list_3c_20tinyhttp_3a_3ahttprequestrewrite_20_3e_7',['List&lt; tinyhttp::HttpRequestRewrite &gt;',['../classtinyhttp_1_1_list.html',1,'tinyhttp']]],
   ['list_3c_20tinyhttp_3a_3ahttpserver_3a_3ahandler_20_3e_8',['List&lt; tinyhttp::HttpServer::Handler &gt;',['../classtinyhttp_1_1_list.html',1,'tinyhttp']]],
   ['list_3c_20tinyhttp_3a_3ahttpserver_3a_3apendingclient_20_3e_9',['List&lt; tinyhttp::HttpServer::PendingClient &gt;',['../classtinyhttp_1_1_list.html',1,'tinyhttp']]],
-  ['list_3c_20tinyhttp_3a_3atickerentry_20_3e_10',['List&lt; tinyhttp::TickerEntry &gt;',['../classtinyhttp_1_1_list.html',1,'tinyhttp']]]
+  ['list_3c_20tinyhttp_3a_3ahttpwebsocket_20_2a_20_3e_10',['List&lt; tinyhttp::HttpWebSocket * &gt;',['../classtinyhttp_1_1_list.html',1,'tinyhttp']]],
+  ['list_3c_20tinyhttp_3a_3atickerentry_20_3e_11',['List&lt; tinyhttp::TickerEntry &gt;',['../classtinyhttp_1_1_list.html',1,'tinyhttp']]]
 ];

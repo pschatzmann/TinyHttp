@@ -75,6 +75,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-static-methods">Static Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
@@ -107,6 +108,10 @@ Public Member Functions</h2></td></tr>
 <a class="el" href="classtinyhttp_1_1_http_header.html">HttpHeader</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>clear</b> (<a class="el" href="classtinyhttp_1_1_vector.html">bool</a> <a class="el" href="classtinyhttp_1_1_vector.html">activeFlag</a>=<a class="el" href="classtinyhttp_1_1_vector.html">true</a>)</td></tr>
 <tr class="memdesc:a5e669a6030351f571aa9e38032c814f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">clears the data - usually we do not delete but we just set the active flag <br /></td></tr>
 <tr class="separator:a5e669a6030351f571aa9e38032c814f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a961966ed8887af23909f13e43f609c52" id="r_a961966ed8887af23909f13e43f609c52"><td class="memItemLeft" align="right" valign="top"><a id="a961966ed8887af23909f13e43f609c52" name="a961966ed8887af23909f13e43f609c52"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>contains</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *key, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *value)</td></tr>
+<tr class="memdesc:a961966ed8887af23909f13e43f609c52"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if the header line with the key contains the value: it might be a comma separated list. <br /></td></tr>
+<tr class="separator:a961966ed8887af23909f13e43f609c52"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5c9947b606019a256d9eb3505f6f2b13" id="r_a5c9947b606019a256d9eb3505f6f2b13"><td class="memItemLeft" align="right" valign="top"><a id="a5c9947b606019a256d9eb3505f6f2b13" name="a5c9947b606019a256d9eb3505f6f2b13"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>get</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *key)</td></tr>
 <tr class="separator:a5c9947b606019a256d9eb3505f6f2b13"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -174,6 +179,13 @@ TinyMethodID&#160;</td><td class="memItemRight" valign="bottom"><b>method</b> ()
 <a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>writeHeaderLine</b> (<a class="el" href="classtinyhttp_1_1_str.html">Str</a> &amp;out, <a class="el" href="structtinyhttp_1_1_http_header_line.html">HttpHeaderLine</a> *header)</td></tr>
 <tr class="separator:a7869e15196e1f18b7b5478d343dfe401"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a781a0aa8f6452f24ad75648ef40cbd5e" id="r_a781a0aa8f6452f24ad75648ef40cbd5e"><td class="memItemLeft" align="right" valign="top"><a id="a781a0aa8f6452f24ad75648ef40cbd5e" name="a781a0aa8f6452f24ad75648ef40cbd5e"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>listContains</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">list</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *value)</td></tr>
+<tr class="memdesc:a781a0aa8f6452f24ad75648ef40cbd5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if a comma separated list contains the value: upper and lower case is not relevant. <br /></td></tr>
+<tr class="separator:a781a0aa8f6452f24ad75648ef40cbd5e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a967251e8f89e8385e80a9de6738dad57" id="r_a967251e8f89e8385e80a9de6738dad57"><td class="memItemLeft" align="right" valign="top"><a id="a967251e8f89e8385e80a9de6738dad57" name="a967251e8f89e8385e80a9de6738dad57"></a>
@@ -200,6 +212,9 @@ Static Protected Member Functions</h2></td></tr>
 <tr class="memitem:a395502ed36a30e4b55c311a0c32c2313" id="r_a395502ed36a30e4b55c311a0c32c2313"><td class="memItemLeft" align="right" valign="top"><a id="a395502ed36a30e4b55c311a0c32c2313" name="a395502ed36a30e4b55c311a0c32c2313"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>isBlank</b> (<a class="el" href="classtinyhttp_1_1_vector.html">char</a> <a class="el" href="classtinyhttp_1_1_vector.html">c</a>)</td></tr>
 <tr class="separator:a395502ed36a30e4b55c311a0c32c2313"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a263757e122657cbc47381a29597dc373" id="r_a263757e122657cbc47381a29597dc373"><td class="memItemLeft" align="right" valign="top"><a id="a263757e122657cbc47381a29597dc373" name="a263757e122657cbc47381a29597dc373"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>isSame</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">a</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">b</a>, <a class="el" href="classtinyhttp_1_1_vector.html">size_t</a> len)</td></tr>
+<tr class="separator:a263757e122657cbc47381a29597dc373"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4b1963e3993a5489a78d077bb3353edc" id="r_a4b1963e3993a5489a78d077bb3353edc"><td class="memItemLeft" align="right" valign="top"><a id="a4b1963e3993a5489a78d077bb3353edc" name="a4b1963e3993a5489a78d077bb3353edc"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>isSameKey</b> (<a class="el" href="classtinyhttp_1_1_str.html">Str</a> &amp;key, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *other, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> len)</td></tr>
 <tr class="separator:a4b1963e3993a5489a78d077bb3353edc"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -255,7 +270,7 @@ TinyMethodID&#160;</td><td class="memItemRight" valign="bottom"><b>method_id</b>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>In a http request and reply we need to process header information. With this API we can define and query the header information. The individual header lines are stored in a list. This is the common functionality for the <a class="el" href="classtinyhttp_1_1_http_request.html" title="Simple API to process get, put, post, del http requests.">HttpRequest</a> and <a class="el" href="classtinyhttp_1_1_http_reply_header.html" title="Reading and Writing of Http Replys.">HttpReplyHeader</a> subclasses. </p>
 </div><hr/>The documentation for this class was generated from the following file:<ul>
-<li>src/Server/<a class="el" href="_http_header_8h_source.html">HttpHeader.h</a></li>
+<li>src/TinyHttp/Server/<a class="el" href="_http_header_8h_source.html">HttpHeader.h</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

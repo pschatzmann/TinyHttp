@@ -114,6 +114,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a26d6acc2ace797b3b2298c2dd1c03f6c" id="r_a26d6acc2ace797b3b2298c2dd1c03f6c"><td class="memItemLeft" align="right" valign="top"><a id="a26d6acc2ace797b3b2298c2dd1c03f6c" name="a26d6acc2ace797b3b2298c2dd1c03f6c"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">virtual</a> <a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><b>head</b> (<a class="el" href="classtinyhttp_1_1_url.html">Url</a> &amp;url, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">acceptMime</a>=<a class="el" href="classtinyhttp_1_1_vector.html">nullptr</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *data=<a class="el" href="classtinyhttp_1_1_vector.html">nullptr</a>, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> len=-1)</td></tr>
 <tr class="separator:a26d6acc2ace797b3b2298c2dd1c03f6c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a340a3288b6f39f3f1203565b8c0f5d2b" id="r_a340a3288b6f39f3f1203565b8c0f5d2b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtinyhttp_1_1_http_request_header.html">HttpRequestHeader</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinyhttp_1_1_http_request.html#a340a3288b6f39f3f1203565b8c0f5d2b">header</a> ()</td></tr>
+<tr class="separator:a340a3288b6f39f3f1203565b8c0f5d2b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a006a888b86186b3faf80ef1a1c296b09" id="r_a006a888b86186b3faf80ef1a1c296b09"><td class="memItemLeft" align="right" valign="top"><a id="a006a888b86186b3faf80ef1a1c296b09" name="a006a888b86186b3faf80ef1a1c296b09"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>operator bool</b> ()</td></tr>
 <tr class="separator:a006a888b86186b3faf80ef1a1c296b09"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -241,8 +243,35 @@ Protected Attributes</h2></td></tr>
 <div class="textblock"><p>Simple API to process get, put, post, del http requests. </p>
 <p>The functionality is based on the Arduino Client class.</p>
 <p>On the platforms with WiFi you can use the default client: otherwise you need to provide one, e.g. an EthernetClient. Please note that the default client does not check the certificate of a https server. If you need this, provide your own client: e.g. a WiFiClientSecure for which you have called setCACert(). </p>
-</div><hr/>The documentation for this class was generated from the following file:<ul>
-<li>src/Client/<a class="el" href="_client_2_http_request_8h_source.html">HttpRequest.h</a></li>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a340a3288b6f39f3f1203565b8c0f5d2b" name="a340a3288b6f39f3f1203565b8c0f5d2b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a340a3288b6f39f3f1203565b8c0f5d2b">&#9670;&#160;</a></span>header()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classtinyhttp_1_1_http_request_header.html">HttpRequestHeader</a> &amp; tinyhttp::HttpRequest::header </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Provides the header of the next request: e.g. to add an Authorization with put(). The added lines are only used once </p>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following file:<ul>
+<li>src/TinyHttp/Client/<a class="el" href="_client_2_http_request_8h_source.html">HttpRequest.h</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

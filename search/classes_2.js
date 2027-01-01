@@ -24,8 +24,13 @@ var searchData=
   ['httprequestheader_21',['HttpRequestHeader',['../classtinyhttp_1_1_http_request_header.html',1,'tinyhttp']]],
   ['httprequestrewrite_22',['HttpRequestRewrite',['../classtinyhttp_1_1_http_request_rewrite.html',1,'tinyhttp']]],
   ['httpserver_23',['HttpServer',['../classtinyhttp_1_1_http_server.html',1,'tinyhttp']]],
-  ['httpstreamcopy_24',['HttpStreamCopy',['../classtinyhttp_1_1_http_stream_copy.html',1,'tinyhttp']]],
-  ['httpstreamedmultioutput_25',['HttpStreamedMultiOutput',['../classtinyhttp_1_1_http_streamed_multi_output.html',1,'tinyhttp']]],
-  ['httpstreamedoutput_26',['HttpStreamedOutput',['../classtinyhttp_1_1_http_streamed_output.html',1,'tinyhttp']]],
-  ['httptunnel_27',['HttpTunnel',['../classtinyhttp_1_1_http_tunnel.html',1,'tinyhttp']]]
+  ['httpsha1_24',['HttpSHA1',['../classtinyhttp_1_1_http_s_h_a1.html',1,'tinyhttp']]],
+  ['httpstreamcopy_25',['HttpStreamCopy',['../classtinyhttp_1_1_http_stream_copy.html',1,'tinyhttp']]],
+  ['httpstreamedmultioutput_26',['HttpStreamedMultiOutput',['../classtinyhttp_1_1_http_streamed_multi_output.html',1,'tinyhttp']]],
+  ['httpstreamedoutput_27',['HttpStreamedOutput',['../classtinyhttp_1_1_http_streamed_output.html',1,'tinyhttp']]],
+  ['httptunnel_28',['HttpTunnel',['../classtinyhttp_1_1_http_tunnel.html',1,'tinyhttp']]],
+  ['httpwebsocket_29',['HttpWebSocket',['../classtinyhttp_1_1_http_web_socket.html',1,'tinyhttp']]],
+  ['httpwebsocketclient_30',['HttpWebSocketClient',['../classtinyhttp_1_1_http_web_socket_client.html',1,'tinyhttp']]],
+  ['httpwebsocketconfig_31',['HttpWebSocketConfig',['../structtinyhttp_1_1_http_web_socket_config.html',1,'tinyhttp']]],
+  ['httpwebsocketmessage_32',['HttpWebSocketMessage',['../structtinyhttp_1_1_http_web_socket_message.html',1,'tinyhttp']]]
 ];

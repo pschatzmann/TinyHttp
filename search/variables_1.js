@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['mime_0',['mime',['../classtinyhttp_1_1_http_request_handler_line.html#a2f6814592c41ada794a824ce9dbe8b0b',1,'tinyhttp::HttpRequestHandlerLine']]]
+  ['data_0',['data',['../structtinyhttp_1_1_http_web_socket_message.html#a78572f2152fbd1bd5cc4b303662a98b2',1,'tinyhttp::HttpWebSocketMessage']]]
 ];

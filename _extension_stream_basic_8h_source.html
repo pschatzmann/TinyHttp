@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>tinyhttp: src/Extensions/ExtensionStreamBasic.h Source File</title>
+<title>tinyhttp: src/TinyHttp/Extensions/ExtensionStreamBasic.h Source File</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -74,7 +74,7 @@ $(document).ready(function() { init_codefold(0); });
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a class="el" href="dir_b28641aebb78ed5f0a5d78f79fb7a57c.html">Extensions</a></li>  </ul>
+<li class="navelem"><a class="el" href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a class="el" href="dir_b43f1678a9adea64d6f76bb173508e00.html">TinyHttp</a></li><li class="navelem"><a class="el" href="dir_4ad0d55cb459010d8c2a7e49a19be3d0.html">Extensions</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
@@ -83,8 +83,8 @@ $(document).ready(function() { init_codefold(0); });
 <div class="contents">
 <div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#pragma once</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span> </div>
-<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include &quot;Server/HttpStreamedOutput.h&quot;</span></div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;Server/HttpServer.h&quot;</span></div>
+<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include &quot;TinyHttp/Server/HttpStreamedOutput.h&quot;</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;TinyHttp/Server/HttpServer.h&quot;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &quot;Client.h&quot;</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="keyword">namespace </span>tinyhttp {</div>
@@ -194,7 +194,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="aclasstinyhttp_1_1_extension_stream_basic_html_aa0ec6e4da06b988dab689e48aa8e0074"><div class="ttname"><a href="classtinyhttp_1_1_extension_stream_basic.html#aa0ec6e4da06b988dab689e48aa8e0074">tinyhttp::ExtensionStreamBasic::setReplyHeader</a></div><div class="ttdeci">void setReplyHeader(StrView &amp;header)</div><div class="ttdef"><b>Definition</b> ExtensionStreamBasic.h:33</div></div>
 <div class="ttc" id="aclasstinyhttp_1_1_extension_stream_basic_html_aa233b1e82defe51a43b3b4b8027a77f6"><div class="ttname"><a href="classtinyhttp_1_1_extension_stream_basic.html#aa233b1e82defe51a43b3b4b8027a77f6">tinyhttp::ExtensionStreamBasic::ExtensionStreamBasic</a></div><div class="ttdeci">ExtensionStreamBasic(const char *url, HttpStreamedOutput &amp;out, TinyMethodID method=T_GET)</div><div class="ttdoc">Default Constructor.</div><div class="ttdef"><b>Definition</b> ExtensionStreamBasic.h:21</div></div>
 <div class="ttc" id="aclasstinyhttp_1_1_extension_stream_html"><div class="ttname"><a href="classtinyhttp_1_1_extension_stream.html">tinyhttp::ExtensionStream</a></div><div class="ttdoc">Extension which implements the Arduino Stream functionality. Instead of writing to Serial you can wri...</div><div class="ttdef"><b>Definition</b> ExtensionStream.h:21</div></div>
-<div class="ttc" id="aclasstinyhttp_1_1_http_reply_header_html"><div class="ttname"><a href="classtinyhttp_1_1_http_reply_header.html">tinyhttp::HttpReplyHeader</a></div><div class="ttdoc">Reading and Writing of Http Replys.</div><div class="ttdef"><b>Definition</b> HttpHeader.h:429</div></div>
+<div class="ttc" id="aclasstinyhttp_1_1_http_reply_header_html"><div class="ttname"><a href="classtinyhttp_1_1_http_reply_header.html">tinyhttp::HttpReplyHeader</a></div><div class="ttdoc">Reading and Writing of Http Replys.</div><div class="ttdef"><b>Definition</b> HttpHeader.h:462</div></div>
 <div class="ttc" id="aclasstinyhttp_1_1_http_request_handler_line_html"><div class="ttname"><a href="classtinyhttp_1_1_http_request_handler_line.html">tinyhttp::HttpRequestHandlerLine</a></div><div class="ttdoc">Used to register and process callbacks.</div><div class="ttdef"><b>Definition</b> HttpRequestHandlerLine.h:21</div></div>
 <div class="ttc" id="aclasstinyhttp_1_1_http_request_handler_line_html_a081ecf8df2974feeff16309381def5a4"><div class="ttname"><a href="classtinyhttp_1_1_http_request_handler_line.html#a081ecf8df2974feeff16309381def5a4">tinyhttp::HttpRequestHandlerLine::setPath</a></div><div class="ttdeci">void setPath(const char *newPath)</div><div class="ttdoc">Defines the path (which can contain * and ?): we keep a copy.</div><div class="ttdef"><b>Definition</b> HttpRequestHandlerLine.h:43</div></div>
 <div class="ttc" id="aclasstinyhttp_1_1_http_request_handler_line_html_acf7e03ca5b991e01dd6d57c2c2e5f91d"><div class="ttname"><a href="classtinyhttp_1_1_http_request_handler_line.html#acf7e03ca5b991e01dd6d57c2c2e5f91d">tinyhttp::HttpRequestHandlerLine::context</a></div><div class="ttdeci">void ** context</div><div class="ttdoc">A context which was provided by the user is not released.</div><div class="ttdef"><b>Definition</b> HttpRequestHandlerLine.h:61</div></div>

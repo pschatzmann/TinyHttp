@@ -114,6 +114,10 @@ Public Member Functions</h2></td></tr>
 <a class="el" href="classtinyhttp_1_1_http_header.html">HttpHeader</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>clear</b> (<a class="el" href="classtinyhttp_1_1_vector.html">bool</a> <a class="el" href="classtinyhttp_1_1_vector.html">activeFlag</a>=<a class="el" href="classtinyhttp_1_1_vector.html">true</a>)</td></tr>
 <tr class="memdesc:a5e669a6030351f571aa9e38032c814f0 inherit pub_methods_classtinyhttp_1_1_http_header"><td class="mdescLeft">&#160;</td><td class="mdescRight">clears the data - usually we do not delete but we just set the active flag <br /></td></tr>
 <tr class="separator:a5e669a6030351f571aa9e38032c814f0 inherit pub_methods_classtinyhttp_1_1_http_header"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a961966ed8887af23909f13e43f609c52 inherit pub_methods_classtinyhttp_1_1_http_header" id="r_a961966ed8887af23909f13e43f609c52"><td class="memItemLeft" align="right" valign="top">
+<a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>contains</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *key, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *value)</td></tr>
+<tr class="memdesc:a961966ed8887af23909f13e43f609c52 inherit pub_methods_classtinyhttp_1_1_http_header"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if the header line with the key contains the value: it might be a comma separated list. <br /></td></tr>
+<tr class="separator:a961966ed8887af23909f13e43f609c52 inherit pub_methods_classtinyhttp_1_1_http_header"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5c9947b606019a256d9eb3505f6f2b13 inherit pub_methods_classtinyhttp_1_1_http_header" id="r_a5c9947b606019a256d9eb3505f6f2b13"><td class="memItemLeft" align="right" valign="top">
 <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>get</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *key)</td></tr>
 <tr class="separator:a5c9947b606019a256d9eb3505f6f2b13 inherit pub_methods_classtinyhttp_1_1_http_header"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -183,6 +187,11 @@ TinyMethodID&#160;</td><td class="memItemRight" valign="bottom"><b>method</b> ()
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
+<tr class="inherit_header pub_static_methods_classtinyhttp_1_1_http_header"><td colspan="2" onclick="javascript:toggleInherit('pub_static_methods_classtinyhttp_1_1_http_header')"><img src="closed.png" alt="-"/>&#160;Static Public Member Functions inherited from <a class="el" href="classtinyhttp_1_1_http_header.html">tinyhttp::HttpHeader</a></td></tr>
+<tr class="memitem:a781a0aa8f6452f24ad75648ef40cbd5e inherit pub_static_methods_classtinyhttp_1_1_http_header" id="r_a781a0aa8f6452f24ad75648ef40cbd5e"><td class="memItemLeft" align="right" valign="top">
+<a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>listContains</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">list</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *value)</td></tr>
+<tr class="memdesc:a781a0aa8f6452f24ad75648ef40cbd5e inherit pub_static_methods_classtinyhttp_1_1_http_header"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if a comma separated list contains the value: upper and lower case is not relevant. <br /></td></tr>
+<tr class="separator:a781a0aa8f6452f24ad75648ef40cbd5e inherit pub_static_methods_classtinyhttp_1_1_http_header"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pro_methods_classtinyhttp_1_1_http_header"><td colspan="2" onclick="javascript:toggleInherit('pro_methods_classtinyhttp_1_1_http_header')"><img src="closed.png" alt="-"/>&#160;Protected Member Functions inherited from <a class="el" href="classtinyhttp_1_1_http_header.html">tinyhttp::HttpHeader</a></td></tr>
 <tr class="memitem:a967251e8f89e8385e80a9de6738dad57 inherit pro_methods_classtinyhttp_1_1_http_header" id="r_a967251e8f89e8385e80a9de6738dad57"><td class="memItemLeft" align="right" valign="top">
 TinyMethodID&#160;</td><td class="memItemRight" valign="bottom"><b>getMethod</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *line)</td></tr>
@@ -200,6 +209,9 @@ TinyMethodID&#160;</td><td class="memItemRight" valign="bottom"><b>getMethod</b>
 <tr class="memitem:a395502ed36a30e4b55c311a0c32c2313 inherit pro_static_methods_classtinyhttp_1_1_http_header" id="r_a395502ed36a30e4b55c311a0c32c2313"><td class="memItemLeft" align="right" valign="top">
 <a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>isBlank</b> (<a class="el" href="classtinyhttp_1_1_vector.html">char</a> <a class="el" href="classtinyhttp_1_1_vector.html">c</a>)</td></tr>
 <tr class="separator:a395502ed36a30e4b55c311a0c32c2313 inherit pro_static_methods_classtinyhttp_1_1_http_header"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a263757e122657cbc47381a29597dc373 inherit pro_static_methods_classtinyhttp_1_1_http_header" id="r_a263757e122657cbc47381a29597dc373"><td class="memItemLeft" align="right" valign="top">
+<a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>isSame</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">a</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">b</a>, <a class="el" href="classtinyhttp_1_1_vector.html">size_t</a> len)</td></tr>
+<tr class="separator:a263757e122657cbc47381a29597dc373 inherit pro_static_methods_classtinyhttp_1_1_http_header"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4b1963e3993a5489a78d077bb3353edc inherit pro_static_methods_classtinyhttp_1_1_http_header" id="r_a4b1963e3993a5489a78d077bb3353edc"><td class="memItemLeft" align="right" valign="top">
 <a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>isSameKey</b> (<a class="el" href="classtinyhttp_1_1_str.html">Str</a> &amp;key, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *other, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> len)</td></tr>
 <tr class="separator:a4b1963e3993a5489a78d077bb3353edc inherit pro_static_methods_classtinyhttp_1_1_http_header"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -310,7 +322,7 @@ TinyMethodID&#160;</td><td class="memItemRight" valign="bottom"><b>method_id</b>
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following file:<ul>
-<li>src/Server/<a class="el" href="_http_header_8h_source.html">HttpHeader.h</a></li>
+<li>src/TinyHttp/Server/<a class="el" href="_http_header_8h_source.html">HttpHeader.h</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

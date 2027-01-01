@@ -97,6 +97,7 @@ Inheritance diagram for tinyhttp::Extension:</div>
 <area href="classtinyhttp_1_1_extension_s_d_base.html" title="Common functionality of the extensions which provide files from a SD card." alt="tinyhttp::ExtensionSDBase" shape="rect" coords="216,56,422,80"/>
 <area href="classtinyhttp_1_1_extension_stream.html" title="Extension which implements the Arduino Stream functionality. Instead of writing to Serial you can wri..." alt="tinyhttp::ExtensionStream" shape="rect" coords="648,56,854,80"/>
 <area href="classtinyhttp_1_1_extension_stream_basic.html" title="Extension which supports streaming to multiple clients. It makes sure that same content is streamed t..." alt="tinyhttp::ExtensionStreamBasic" shape="rect" coords="864,56,1070,80"/>
+<area href="classtinyhttp_1_1_extension_web_socket.html" title="Extension which provides WebSockets: register the callbacks and add it to the server." alt="tinyhttp::ExtensionWebSocket" shape="rect" coords="1080,56,1286,80"/>
 <area href="classtinyhttp_1_1_extension_music_file_stream.html" title="Extension which supports the Streaming of music files from a SD drive. The files of the directory are..." alt="tinyhttp::ExtensionMusicFileStream" shape="rect" coords="0,112,206,136"/>
 <area href="classtinyhttp_1_1_extension_s_d.html" title="Extension which serves the files which are available on the SD card We return the full file content -..." alt="tinyhttp::ExtensionSD" shape="rect" coords="216,112,422,136"/>
 <area href="classtinyhttp_1_1_extension_s_d_streamed.html" title="Extension which serves the files which are available on the SD card The content is returned in chunks..." alt="tinyhttp::ExtensionSDStreamed" shape="rect" coords="432,112,638,136"/>
@@ -122,6 +123,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a2fcf67cc62600fcb03cfa1420459fb40" id="r_a2fcf67cc62600fcb03cfa1420459fb40"><td class="memItemLeft" align="right" valign="top"><a id="a2fcf67cc62600fcb03cfa1420459fb40" name="a2fcf67cc62600fcb03cfa1420459fb40"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">virtual</a> <a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>doLoop</b> ()</td></tr>
 <tr class="separator:a2fcf67cc62600fcb03cfa1420459fb40"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a54bc45f9b483209fd4e4429fcea63203" id="r_a54bc45f9b483209fd4e4429fcea63203"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinyhttp_1_1_extension.html#a54bc45f9b483209fd4e4429fcea63203">unregister</a> ()</td></tr>
+<tr class="separator:a54bc45f9b483209fd4e4429fcea63203"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
@@ -132,8 +135,35 @@ Friends</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The <a class="el" href="classtinyhttp_1_1_http_server.html" title="A Simple Header only implementation of Http Server that allows the registration of callback functions...">HttpServer</a> supports the registraiton of Extensions to implement some additional functionalry which is not supported in the basic impelementation. E.g SD support. </p>
 <p>The handlers which are registered in open() are removed from the server when the extension is destroyed. </p>
-</div><hr/>The documentation for this class was generated from the following file:<ul>
-<li>src/Extensions/<a class="el" href="_extension_8h_source.html">Extension.h</a></li>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a54bc45f9b483209fd4e4429fcea63203" name="a54bc45f9b483209fd4e4429fcea63203"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54bc45f9b483209fd4e4429fcea63203">&#9670;&#160;</a></span>unregister()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classtinyhttp_1_1_vector.html">void</a> tinyhttp::Extension::unregister </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Removes the extension from all servers: call this in the destructor of your subclass if the server must not use it any more while its data is released </p>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following file:<ul>
+<li>src/TinyHttp/Extensions/<a class="el" href="_extension_8h_source.html">Extension.h</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->
