@@ -13,6 +13,7 @@
 #include "TinyHttp/Server/HttpBufferedStream.h"
 #include "TinyHttp/Server/HttpTunnel.h"
 #include "TinyHttp/Server/HttpLock.h"
+#include "TinyHttp/Server/HttpBase64.h"
 #include "TinyHttp/Server/HttpNetwork.h"
 
 
@@ -261,7 +262,7 @@ class HttpServer {
 
                 if (handler_line_ptr->fn!=nullptr
                 && pathStr.matches(handler_line_ptr->path) 
-                && request_header.method() == handler_line_ptr->method
+                && (request_header.method() == handler_line_ptr->method || handler_line_ptr->method == T_ANY)
                 && matchesMime(handler_line_ptr->mime, request_header.accept())) {
                     // call registed handler function
                     HttpLogger.log(Info,"onRequest %s","->found");
@@ -379,6 +380,41 @@ class HttpServer {
         void replyNotFound() {
             HttpLogger.log(Info,"reply %s","404");
             reply(404,"Page Not Found" );
+        }
+
+        /// Checks the user and password (Basic authentication). Without https they can be read by others in the same
+        /// network
+        bool isLoginValid(const char* user, const char* password) {
+            const char* header = request_header.get("Authorization");
+            if (header==nullptr || strncasecmp(header, "Basic ", 6)!=0) return false;
+            header += 6;
+            while (*header==' ') header++;
+            Str login(user);
+            login += ":";
+            login += password;
+            Str expected = HttpBase64::encode((const uint8_t*)login.c_str(), login.length());
+            // the time must not depend on the number of correct characters
+            size_t len = strlen(header);
+            uint8_t diff = len==(size_t)expected.length() ? 0 : 1;
+            for (size_t j=0; j<len && j<(size_t)expected.length(); j++) diff |= header[j] ^ expected.c_str()[j];
+            return diff==0;
+        }
+
+        /// Same as above, but we ask for the login with a 401 reply if it is not valid: call this at the beginning of
+        /// your handler and just return if the result is false
+        bool requireLogin(const char* user, const char* password, const char* realm="TinyHttp") {
+            if (isLoginValid(user, password)) return true;
+            putLoginRequest(reply_header, realm);
+            reply(401, "Unauthorized");
+            return false;
+        }
+
+        /// Adds the request for a login to the header of a 401 reply
+        static void putLoginRequest(HttpReplyHeader &header, const char* realm) {
+            Str value("Basic realm=\"");
+            value += realm;
+            value += "\", charset=\"UTF-8\"";
+            header.put("WWW-Authenticate", value.c_str());
         }
 
         /// Writes the status and message to the reply

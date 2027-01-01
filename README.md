@@ -22,6 +22,7 @@ Everything which goes beyond the basic functionality is provided by __extensions
 - __Server__: request handlers for strings, streams and callbacks, url rewriting, redirects and tunnels to other servers
 - __Client__: GET, POST, PUT, DELETE and HEAD requests with http and https
 - __WebSockets__: server and client
+- __WebDAV__: server (to use the SD card as network drive) and client
 - __Extensions__: serve files from SD, stream data, music or log messages to the browser, or run the server in a separate ESP32 task. You can also write your own.
 - __Any network library__: WiFi on ESP32, ESP8266, Raspberry Pi Pico W and Arduino boards, or Ethernet
 
@@ -30,6 +31,7 @@ Everything which goes beyond the basic functionality is provided by __extensions
 - [Server](https://github.com/pschatzmann/TinyHttp/wiki/Server): basic example, network start and logging
 - [Client](https://github.com/pschatzmann/TinyHttp/wiki/Client): execute http requests
 - [WebSockets](https://github.com/pschatzmann/TinyHttp/wiki/WebSockets): server and client
+- [WebDAV](https://github.com/pschatzmann/TinyHttp/wiki/WebDAV): server and client
 - [Extensions](https://github.com/pschatzmann/TinyHttp/wiki/Extensions): streaming, logging, music and files from SD
 - [Network Libraries](https://github.com/pschatzmann/TinyHttp/wiki/Network-Libraries): supported boards, WiFi and Ethernet
 - [Forms and Webservices](https://github.com/pschatzmann/TinyHttp/wiki/Forms-and-Webservices)

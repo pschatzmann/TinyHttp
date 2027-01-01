@@ -43,10 +43,12 @@ static const char* const SEC_WEBSOCKET_PROTOCOL = "Sec-WebSocket-Protocol";
 
 
 /**
- * @brief Http methods
+ * @brief Http methods incl. the ones of WebDAV. T_ANY can be used to register a handler for all methods
  */
-enum TinyMethodID {T_UNDEFINED, T_GET, T_HEAD, T_POST, T_PUT, T_DELETE, T_TRACE, T_OPTIONS, T_CONNECT, T_PATCH};
-static const char* const methods[] = {"?","GET","HEAD","POST","PUT","DELETE","TRACE","OPTIONS","CONNECT","PATCH",nullptr};
+enum TinyMethodID {T_UNDEFINED, T_GET, T_HEAD, T_POST, T_PUT, T_DELETE, T_TRACE, T_OPTIONS, T_CONNECT, T_PATCH,
+    T_PROPFIND, T_PROPPATCH, T_MKCOL, T_COPY, T_MOVE, T_LOCK, T_UNLOCK, T_ANY};
+static const char* const methods[] = {"?","GET","HEAD","POST","PUT","DELETE","TRACE","OPTIONS","CONNECT","PATCH",
+    "PROPFIND","PROPPATCH","MKCOL","COPY","MOVE","LOCK","UNLOCK","*",nullptr};
 
 /**
  * @brief A individual key - value header line 
@@ -182,6 +184,11 @@ class HttpHeader {
             // the memory is allocated when it is needed
             line_buffer.clear();
             line_buffer.shrink_to_fit();
+        }
+
+        /// Provides the maximum length of a received line (incl. the terminating 0)
+        int maxLineLength(){
+            return max_line_length;
         }
 
         /// Returns true if the first line (with the url of the request) was longer than the maximum length
@@ -388,7 +395,7 @@ class HttpHeader {
 
         TinyMethodID getMethod(const char* line){
             // the method must be followed by a space
-            for (int j=T_GET; methods[j]!=nullptr;j++){
+            for (int j=T_GET; j<T_ANY;j++){
                 int len = strlen(methods[j]);
                 if (strncmp(methods[j],line,len)==0 && (line[len]==' ' || line[len]==0)){
                     return (TinyMethodID) j;

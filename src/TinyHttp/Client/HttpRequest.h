@@ -97,6 +97,34 @@ class HttpRequest{
             return process(T_HEAD, url, nullptr, data, len);
         }
 
+        /// Uploads the indicated number of bytes from the stream: e.g. from a file. Returns 0 if the stream
+        /// does not provide enough data
+        virtual int put(Url &url, const char* mime, Stream &in, uint32_t size){
+            HttpLogger.log(Info,"put %s", url.url());
+            if (!sendHeader(T_PUT, url, mime, true, size)) return 0;
+            Vector<uint8_t> buffer(0);
+            buffer.resize(1024);
+            uint32_t open = size;
+            while (open>0){
+                size_t len = in.readBytes((char*)buffer.data(), open<(uint32_t)buffer.size() ? open : buffer.size());
+                if (len==0){
+                    HttpLogger.log(Error,"put: the stream has ended too early");
+                    setFailed();
+                    return 0;
+                }
+                // the server might refuse the data: then we provide its reply
+                if (writeAll(*client_ptr, buffer.data(), len, timeout)!=len) break;
+                open -= len;
+            }
+            return readReply(T_PUT);
+        }
+
+        /// Sends a request with any method: e.g. T_PATCH or T_PROPFIND
+        virtual int send(TinyMethodID method, Url &url, const char* mime=nullptr, const char *data=nullptr, int len=-1){
+            HttpLogger.log(Info,"send %s", url.url());
+            return process(method, url, mime, data, len);
+        }
+
         // reads the reply data
         virtual int read(uint8_t* str, int len){            
             if (reply_header.isChunked()){
@@ -145,6 +173,29 @@ class HttpRequest{
                 }
                 delay(1);
             }
+        }
+
+        /// Returns true if readBody() has provided all the data: false if the connection was lost
+        bool isBodyComplete(){
+            return reply_header.isChunked() ? chunk_reader.isComplete() : body_open<=0;
+        }
+
+        /// Provides the host with the port: the port is only added if it is not the default of the protocol
+        static Str hostHeader(Url &url){
+            Str result(url.host());
+            if (result.indexOf(':')>=0){
+                // IPv6 address
+                result.insert(0, "[");
+                result += "]";
+            }
+            const char* protocol = str(url.protocol());
+            bool is_default = (url.port()==80 && strcmp(protocol,"http")==0)
+                || (url.port()==443 && strcmp(protocol,"https")==0) || url.port()<=0;
+            if (!is_default){
+                result += ":";
+                result += url.port();
+            }
+            return result;
         }
 
         /// Defines the maximum time in ms to wait for the reply
@@ -199,7 +250,7 @@ class HttpRequest{
         const char *accept = ACCEPT_ALL; // only valid for the actual request
         Str accept_encoding;
 
-        const char* str(const char* in){
+        static const char* str(const char* in){
             return in==nullptr ? "" : in;
         }
 
@@ -208,38 +259,39 @@ class HttpRequest{
             return status>=100 && status<200 && status!=101;
         }
 
-        // provides the host: the port is only added if it is not the default of the protocol
-        Str hostHeader(Url &url){
-            Str result(url.host());
-            if (result.indexOf(':')>=0){
-                // IPv6 address
-                result.insert(0, "[");
-                result += "]";
-            }
-            const char* protocol = str(url.protocol());
-            bool is_default = (url.port()==80 && strcmp(protocol,"http")==0)
-                || (url.port()==443 && strcmp(protocol,"https")==0) || url.port()<=0;
-            if (!is_default){
-                result += ":";
-                result += url.port();
-            }
-            return result;
-        }
-
         // opens a connection to the indicated host
         virtual int connect(const char *ip, uint16_t port) {
             HttpLogger.log(Info,"connect %s", str(ip));
             return this->client_ptr->connect(ip, port);
         }
 
+        // ends the request without a reply
+        void setFailed(){
+            client_ptr->stop();
+            reply_header.clear();
+            reply_header.setValues(0, "");
+            body_open = 0;
+        }
+
         // sends request and reads the reply_header from the server
         virtual int process(TinyMethodID action, Url &url, const char* mime, const char *data, int len=-1){
+            if (data!=nullptr && len<0) len = strlen(data);
+            if (!sendHeader(action, url, mime, data!=nullptr, len)) return 0;
+            if (data!=nullptr && len>0){
+                HttpLogger.log(Info,"process - writing data");
+                writeAll(*client_ptr, (const uint8_t*)data, len);
+            }
+            return readReply(action);
+        }
+
+        // opens the connection if necessary and sends the request header: returns false if this was not possible
+        bool sendHeader(TinyMethodID action, Url &url, const char* mime, bool hasData, uint32_t size){
             // After a request the server closes the connection (unless we use keep-alive); there
             // might also be some unprocessed data or the new url could be on a different server
             if (client_ptr==nullptr){
                 HttpLogger.log(Error,"HttpRequest: call setClient() to define the client");
                 body_open = 0;
-                return 0;
+                return false;
             }
             bool is_same_host = strcmp(str(host_header.c_str()), hostHeader(url).c_str())==0;
             if (is_request_sent && (!is_same_host || !connection.equalsIgnoreCase(CON_KEEP_ALIVE))){
@@ -257,16 +309,15 @@ class HttpRequest{
                 connect(url.host(), url.port());
                 if (!connected()){
                     HttpLogger.log(Error,"could not connect to %s", str(url.host()));
-                    reply_header.clear();
-                    reply_header.setValues(0, "");
-                    body_open = 0;
-                    return 0;
+                    setFailed();
+                    return false;
                 }
             }
             request_header.setValues(action, url.path());
-            if (data!=nullptr){
-                if (len<0) len = strlen(data);
-                request_header.put(CONTENT_LENGTH, len);
+            if (hasData){
+                char number[12];
+                snprintf(number, sizeof(number), "%lu", (unsigned long)size);
+                request_header.put(CONTENT_LENGTH, (const char*)number);
             }
             request_header.put(HOST_C, (host_name.isEmpty() ? host_header : host_name).c_str());    
             if (!agent.isEmpty()) {
@@ -284,12 +335,11 @@ class HttpRequest{
             accept = ACCEPT_ALL;
             
             request_header.write(*client_ptr);
+            return true;
+        }
 
-            if (data!=nullptr && len>0){
-                HttpLogger.log(Info,"process - writing data");
-                writeAll(*client_ptr, (const uint8_t*)data, len);
-            }
-
+        // reads the header of the reply
+        int readReply(TinyMethodID action){
             // ignore interim replies: e.g. 100 Continue
             do {
                 reply_header.read(*client_ptr);

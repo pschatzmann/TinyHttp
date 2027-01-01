@@ -6,6 +6,7 @@
 #include "TinyHttp/Client/HttpRequest.h"
 #include "TinyHttp/Utils/MimeResolver.h"
 #include "TinyHttp/Server/HttpLogger.h"
+#include "TinyHttp/Server/HttpSDCard.h"
 #include "TinyHttp/Utils/SDFileNameMgr.h"
 #include "TinyHttp/Server/Url.h"
 #include "TinyHttp/Utils/UrlExtractor.h"
@@ -38,11 +39,7 @@ class WebCopy {
       http.reply().setAutoCreateLines(false);
 
       // setup SD
-      if (cpin==-1){
-          SD.begin();
-      } else {
-          SD.begin(cpin);
-      }
+      HttpSDCard::begin(cpin);
     }
 
     /// Destructor - we release the used memory

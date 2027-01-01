@@ -7,6 +7,7 @@
 #include "TinyHttp/Extensions/ExtensionSD.h"
 #include "TinyHttp/Extensions/ExtensionSDStreamed.h"
 #include "TinyHttp/Extensions/ExtensionMusicFileStream.h"
+#include "TinyHttp/Extensions/ExtensionWebDAV.h"
 #endif
 
 #ifdef ESP32

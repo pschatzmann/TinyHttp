@@ -28,6 +28,7 @@ class HttpChunkReader : public HttpLineReader {
         void open(Client &client){
             HttpLogger.log(Debug,"HttpChunkReader %s", "open");
             has_ended = false;
+            is_valid = true;
             readChunkLen(client);
         }
 
@@ -35,6 +36,12 @@ class HttpChunkReader : public HttpLineReader {
         void end(){
             open_chunk_len = 0;
             has_ended = true;
+            is_valid = true;
+        }
+
+        /// Returns true if we have received all the data: false if it was cut off or is invalid
+        bool isComplete(){
+            return has_ended && is_valid;
         }
 
         /// Returns true if all chunks have been processed
@@ -106,6 +113,7 @@ class HttpChunkReader : public HttpLineReader {
     protected:
         int open_chunk_len;
         bool has_ended=false;
+        bool is_valid=true;
         HttpReplyHeader *http_heaer_ptr=nullptr; 
 
 
@@ -135,6 +143,7 @@ class HttpChunkReader : public HttpLineReader {
             open_chunk_len = strtol((char*)len_str, &end, 16);
             if (end==(char*)len_str || open_chunk_len<0){
                 HttpLogger.log(Error,"HttpChunkReader: invalid chunk length '%s'", (const char*)len_str);
+                is_valid = false;
             }
 
             HttpLogger.log(Debug,"HttpChunkReader::readChunkLen->%d", open_chunk_len);

@@ -3,6 +3,7 @@
 #include "TinyHttp/Extensions/Extension.h"
 #include "TinyHttp/Basic/Str.h"
 #include "TinyHttp/Server/HttpLogger.h"
+#include "TinyHttp/Server/HttpSDCard.h"
 #include <SPI.h>
 #include <SD.h>
 
@@ -20,11 +21,7 @@ class ExtensionSDBase : public Extension {
 
         void setupSD() {
             if (!is_open) {
-                if (sd_cs==-1){
-                    SD.begin();
-                } else {
-                    SD.begin(sd_cs);
-                }
+                HttpSDCard::begin(sd_cs);
                 is_open = true;
             }
         }

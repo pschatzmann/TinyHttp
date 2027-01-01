@@ -15,6 +15,7 @@
 #include "TinyHttp/Extensions/ExtensionSD.h"
 #include "TinyHttp/Extensions/ExtensionSDStreamed.h"
 #include "TinyHttp/Extensions/ExtensionMusicFileStream.h"
+#include "TinyHttp/Extensions/ExtensionWebDAV.h"
 #include "TinyHttp/Basic/SDStack.h"
 #include "TinyHttp/Utils/WebCopy.h"
 #include "MemoryClient.h"
@@ -663,6 +664,313 @@ TEST(web_copy_long_url) {
   copy.setRoot(root.c_str());
   copy.processHtml(file.c_str());
   CHECK(requested == path);
+}
+
+// ---- WebDAV
+
+/**
+ * @brief Server which provides a temporary directory as /dav
+ */
+struct WebDAVTest {
+  TempDir dir;
+  TestServer test;
+  ExtensionWebDAV extension;
+  WebDAVTest(const char* name) : dir(name), extension("/dav", dir.path.c_str()) { test.server.addExtension(extension); }
+  std::string request(const std::string& req, const char* body = "") {
+    WiFiClient client;
+    client.connect("127.0.0.1", test.port);
+    client.setTimeout(20);
+    client.print((req + "\r\n\r\n" + body).c_str());
+    std::string result;
+    uint8_t data[1000];
+    for (int j = 0; j < 60; j++) {
+      test.server.copy();
+      int len;
+      while (client.available() > 0 && (len = client.read(data, sizeof(data))) > 0) result.append((char*)data, len);
+      if (!client.connected() && client.available() <= 0) break;
+    }
+    return result;
+  }
+};
+static bool has(const std::string& text, const char* part) { return text.find(part) != std::string::npos; }
+static std::string bodyOf(const std::string& reply) { return reply.substr(reply.find("\r\n\r\n") + 4); }
+
+TEST(webdav_options_and_read_only) {
+  WebDAVTest t("webdav_options");
+  std::string file = t.dir.file("a.txt", "content");
+  std::string r = t.request("OPTIONS /dav HTTP/1.1");
+  CHECK(has(r, " 200 ") && has(r, "DAV: 1\r\n") && has(r, "Allow: OPTIONS, GET, HEAD, PROPFIND\r\n"));
+  for (const char* method : {"PUT", "DELETE", "MKCOL", "MOVE", "COPY", "PROPPATCH", "LOCK", "UNLOCK", "POST"}) {
+    CHECK(has(t.request(std::string(method) + " /dav/a.txt HTTP/1.1\r\nContent-Length: 3", "new"), " 405 "));
+  }
+  CHECK(has(t.request("GET /dav/a.txt HTTP/1.1"), "\r\n\r\ncontent"));
+}
+
+TEST(webdav_propfind) {
+  WebDAVTest t("webdav_propfind");
+  t.dir.file("a & <b> \xc3\xa4#%.txt", "12345");
+  std::filesystem::create_directories(t.dir.path + "/sub/deep");
+  t.dir.file("sub/x.html", "x");
+  const char* query = "<?xml version='1.0'?><propfind xmlns='DAV:'><allprop/></propfind>";
+  std::string header = "\r\nContent-Length: " + std::to_string(strlen(query));
+  std::string r = t.request("PROPFIND /dav HTTP/1.1\r\nDepth: 1" + header, query);
+  CHECK(has(r, "HTTP/1.1 207 Multi-Status\r\n"));
+  CHECK(has(r, "<D:href>/dav/</D:href>") && has(r, "<D:href>/dav/sub/</D:href>") && has(r, "<D:collection/>"));
+  CHECK(has(r, "<D:href>/dav/a%20%26%20%3Cb%3E%20%C3%A4%23%25.txt</D:href>"));
+  CHECK(has(r, "<D:getcontentlength>5</D:getcontentlength>") && !has(r, "x.html") && has(r, "</D:multistatus>"));
+  // the provided url can be used
+  CHECK(bodyOf(t.request("GET /dav/a%20%26%20%3Cb%3E%20%C3%A4%23%25.txt HTTP/1.1")) == "12345");
+  r = t.request("PROPFIND /dav/sub/ HTTP/1.1\r\nDepth: 0");
+  CHECK(has(r, "<D:href>/dav/sub/</D:href>") && !has(r, "x.html"));
+  r = t.request("PROPFIND /dav/sub/x.html HTTP/1.1");
+  CHECK(has(r, "<D:href>/dav/sub/x.html</D:href>") && has(r, "text/html"));
+  // all levels are not supported
+  CHECK(has(t.request("PROPFIND /dav HTTP/1.1\r\nDepth: infinity"), " 403 "));
+  CHECK(has(t.request("PROPFIND /dav HTTP/1.1"), "propfind-finite-depth"));
+  CHECK(has(t.request("PROPFIND /dav/missing HTTP/1.1\r\nDepth: 0"), " 404 "));
+}
+
+TEST(webdav_propfind_many_files) {
+  WebDAVTest t("webdav_many");
+  for (int j = 0; j < 60; j++) t.dir.file(("file" + std::to_string(j) + ".txt").c_str(), "x");
+  std::string r = bodyOf(t.request("PROPFIND /dav HTTP/1.1\r\nDepth: 1"));
+  // the chunks must be valid and complete
+  std::string xml;
+  size_t pos = 0;
+  int chunks = 0;
+  bool is_end = false;
+  while (!is_end) {
+    size_t eol = r.find("\r\n", pos);
+    CHECK(eol != std::string::npos);
+    if (eol == std::string::npos) return;
+    size_t size = strtoul(r.c_str() + pos, nullptr, 16);
+    CHECK(r.compare(eol + 2 + size, 2, "\r\n") == 0);
+    xml += r.substr(eol + 2, size);
+    pos = eol + 4 + size;
+    is_end = size == 0;
+    chunks++;
+  }
+  CHECK_EQ(pos, r.size());
+  // several entries are sent together
+  CHECK(chunks > 3 && chunks < 30);
+  CHECK(has(xml, "<?xml ") && xml.find("</D:multistatus>") == xml.size() - 16);
+  for (int j = 0; j < 60; j++) CHECK(has(xml, ("<D:href>/dav/file" + std::to_string(j) + ".txt</D:href>").c_str()));
+}
+
+TEST(webdav_invalid_paths) {
+  WebDAVTest t("webdav_paths");
+  t.dir.file("a.txt", "secret");
+  for (const char* path : {"/dav/../webdav_paths/a.txt", "/dav/%2e%2e/webdav_paths/a.txt", "/dav/a.txt%00", "/davx/a.txt", "/dav/..%5ca.txt"}) {
+    CHECK(has(t.request(std::string("GET ") + path + " HTTP/1.1"), " 404 "));
+  }
+  CHECK(has(t.request("GET /dav/ HTTP/1.1"), " 405 "));
+}
+
+TEST(webdav_get_and_range) {
+  WebDAVTest t("webdav_range");
+  std::string data;
+  for (int j = 0; j < 100000; j++) data += (char)(j * 7 >> 3);
+  t.dir.file("big.bin", data);
+  t.dir.file("empty.txt", "");
+  std::string r = t.request("GET /dav/big.bin HTTP/1.1");
+  CHECK(has(r, "Content-Length: 100000\r\n") && has(r, "application/octet-stream") && bodyOf(r) == data);
+  r = t.request("HEAD /dav/big.bin HTTP/1.1");
+  CHECK(has(r, " 200 ") && has(r, "Content-Length: 100000\r\n") && bodyOf(r).empty());
+  r = t.request("GET /dav/empty.txt HTTP/1.1");
+  CHECK(has(r, " 200 ") && has(r, "Content-Length: 0\r\n"));
+  auto range = [&](const char* value) { return t.request(std::string("GET /dav/big.bin HTTP/1.1\r\nRange: ") + value); };
+  r = range("bytes=10-19");
+  CHECK(has(r, " 206 ") && has(r, "Content-Range: bytes 10-19/100000\r\n") && bodyOf(r) == data.substr(10, 10));
+  CHECK(bodyOf(range("bytes=99990-")) == data.substr(99990));
+  CHECK(bodyOf(range("bytes=-5")) == data.substr(99995));
+  CHECK(bodyOf(range("bytes=99999-200000")) == data.substr(99999));
+  r = range("bytes=100000-");
+  CHECK(has(r, " 416 ") && has(r, "Content-Range: bytes */100000\r\n"));
+  for (const char* value : {"bytes=5-2", "bytes=a-b", "bytes=0-1,4-5", "lines=1-2", "bytes=-"}) CHECK(has(range(value), " 200 "));
+}
+
+TEST(webdav_destroyed_with_open_transfer) {
+  TempDir dir("webdav_destroyed");
+  dir.file("big.bin", std::string(20000000, 'x'));
+  TestServer test;
+  WiFiClient client;
+  {
+    ExtensionWebDAV extension("/dav", dir.path.c_str());
+    test.server.addExtension(extension);
+    client.connect("127.0.0.1", test.port);
+    client.print("GET /dav/big.bin HTTP/1.1\r\n\r\n");
+    test.server.copy();
+  }
+  test.server.copy();
+}
+
+// Server which allows changes
+struct WebDAVWriteTest : public WebDAVTest {
+  WebDAVWriteTest(const char* name) : WebDAVTest(name) { extension.setWritable(true); }
+  std::string put(const std::string& path, const std::string& data, const std::string& header = "") {
+    return request("PUT /dav/" + path + " HTTP/1.1\r\nContent-Length: " + std::to_string(data.size()) + header, data.c_str());
+  }
+  std::string content(const std::string& name) {
+    std::ifstream in(dir.path + "/" + name);
+    if (!in) return "(missing)";
+    return std::string(std::istreambuf_iterator<char>(in), {});
+  }
+  bool exists(const std::string& name) { return std::filesystem::exists(dir.path + "/" + name); }
+  std::string move(const char* method, const char* from, const std::string& to, const std::string& header = "") {
+    return request(std::string(method) + " /dav/" + from + " HTTP/1.1\r\nHost: 127.0.0.1:80\r\nDestination: " + to + header);
+  }
+  std::string lock(const char* path, const char* scope = "exclusive") {
+    std::string body = std::string("<D:lockinfo xmlns:D='DAV:'><D:lockscope><D:") + scope + "/></D:lockscope></D:lockinfo>";
+    last = request(std::string("LOCK /dav/") + path + " HTTP/1.1\r\nTimeout: Second-100\r\nContent-Length: " + std::to_string(body.size()), body.c_str());
+    size_t pos = last.find("Lock-Token: <");
+    return pos == std::string::npos ? "" : last.substr(pos + 13, last.find(">", pos) - pos - 13);
+  }
+  std::string last;
+};
+
+TEST(webdav_put) {
+  WebDAVWriteTest t("webdav_put");
+  CHECK(has(t.request("OPTIONS /dav HTTP/1.1"), "DAV: 1, 2\r\n"));
+  CHECK(has(t.put("a%20b.txt", "first content"), " 201 ") && t.content("a b.txt") == "first content");
+  CHECK(has(t.put("a%20b.txt", "2nd"), " 204 ") && t.content("a b.txt") == "2nd");
+  CHECK(has(t.put("empty", ""), " 201 ") && t.content("empty") == "");
+  std::string big(200000, 'x');
+  CHECK(has(t.put("big", big), " 201 ") && t.content("big") == big);
+  CHECK(has(t.put("a%20b.txt", "x", "\r\nIf-None-Match: *"), " 412 ") && t.content("a b.txt") == "2nd");
+  CHECK(has(t.put("missing/a", "x"), " 409 "));
+  CHECK(has(t.put("a%20b.txt/x", "x"), " 409 "));
+  CHECK(has(t.put("", "x"), " 405 "));
+  CHECK(has(t.put("../x", "x"), " 404 "));
+  CHECK(has(t.put("a%20b.txt", "x", "\r\nContent-Range: bytes 1-1/3"), " 400 ") && t.content("a b.txt") == "2nd");
+  CHECK(has(t.request("PUT /dav/x HTTP/1.1"), " 411 "));
+}
+
+TEST(webdav_put_chunked) {
+  WebDAVWriteTest t("webdav_chunked");
+  auto put = [&](const char* body) { return t.request("PUT /dav/c.txt HTTP/1.1\r\nTransfer-Encoding: chunked", body); };
+  CHECK(has(put("5;ext=1\r\nhello\r\nC\r\n chunked\r\n!!\r\n0\r\nTrailer: x\r\n\r\n"), " 201 "));
+  CHECK_STR(t.content("c.txt").c_str(), "hello chunked\r\n!!");
+  CHECK(has(put("0\r\n\r\n"), " 204 ") && t.content("c.txt") == "");
+  // incomplete files are not kept
+  for (const char* body : {"x\r\n", "\r\nabc", "2\r\nabc\r\n", "fffffffff\r\n"}) CHECK(has(put(body), " 400 ") && !t.exists("c.txt"));
+}
+
+TEST(webdav_put_waits_for_confirmation) {
+  WebDAVWriteTest t("webdav_100");
+  std::string r = t.put("a", "data", "\r\nExpect: 100-continue");
+  CHECK(r.find("HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 201 ") == 0);
+  r = t.put("x/a", "data", "\r\nExpect: 100-continue");
+  CHECK(r.find("HTTP/1.1 409 ") == 0);
+}
+
+TEST(webdav_interrupted_upload) {
+  WebDAVWriteTest t("webdav_interrupted");
+  WiFiClient client;
+  client.connect("127.0.0.1", t.test.port);
+  client.print("PUT /dav/a HTTP/1.1\r\nContent-Length: 100\r\n\r\nabc");
+  for (int j = 0; j < 20 && !t.exists("a"); j++) t.test.server.copy();
+  CHECK(t.exists("a"));
+  // it must not be changed or read by others until it is finished
+  CHECK(has(t.request("DELETE /dav/a HTTP/1.1"), " 423 ") && has(t.put("a", "x"), " 423 "));
+  CHECK(has(t.request("GET /dav/a HTTP/1.1"), " 423 ") && has(t.move("COPY", "a", "/dav/b"), " 423 "));
+  client.stop();
+  for (int j = 0; j < 10; j++) t.test.server.copy();
+  CHECK(!t.exists("a"));
+}
+
+TEST(webdav_mkcol_and_delete) {
+  WebDAVWriteTest t("webdav_mkcol");
+  CHECK(has(t.request("MKCOL /dav/d/ HTTP/1.1"), " 201 ") && t.exists("d"));
+  CHECK(has(t.request("MKCOL /dav/d HTTP/1.1"), " 405 "));
+  CHECK(has(t.request("MKCOL /dav/x/y HTTP/1.1"), " 409 "));
+  CHECK(has(t.request("MKCOL /dav/z HTTP/1.1\r\nContent-Length: 1", "x"), " 415 "));
+  std::filesystem::create_directories(t.dir.path + "/d/e/f");
+  t.dir.file("d/1", "1");
+  t.dir.file("d/e/2", "2");
+  t.dir.file("keep", "3");
+  CHECK(has(t.request("DELETE /dav/d HTTP/1.1"), " 204 ") && !t.exists("d"));
+  CHECK(has(t.request("DELETE /dav/d HTTP/1.1"), " 404 "));
+  CHECK(has(t.request("DELETE /dav/keep#x HTTP/1.1"), " 404 ") && t.exists("keep"));
+  CHECK(has(t.request("DELETE /dav/ HTTP/1.1"), " 403 ") && t.content("keep") == "3");
+}
+
+TEST(webdav_copy_and_move) {
+  WebDAVWriteTest t("webdav_copy");
+  std::string data(3000, 'y');
+  t.dir.file("a", data);
+  std::filesystem::create_directories(t.dir.path + "/d/e");
+  t.dir.file("d/e/f", "deep");
+  CHECK(has(t.move("COPY", "a", "http://127.0.0.1/dav/b%20c"), " 201 ") && t.content("b c") == data && t.content("a") == data);
+  t.dir.file("other", "other");
+  CHECK(has(t.move("COPY", "a", "/dav/other", "\r\nOverwrite: F"), " 412 ") && t.content("other") == "other");
+  CHECK(has(t.move("COPY", "a", "/dav/other"), " 204 ") && t.content("other") == data);
+  CHECK(has(t.move("MOVE", "other", "/dav/d/moved"), " 201 ") && !t.exists("other") && t.content("d/moved") == data);
+  CHECK(has(t.move("COPY", "d", "/dav/d2"), " 201 ") && t.content("d2/e/f") == "deep" && t.content("d/e/f") == "deep");
+  CHECK(has(t.move("COPY", "d", "/dav/d3", "\r\nDepth: 0"), " 201 ") && t.exists("d3") && !t.exists("d3/e"));
+  CHECK(has(t.move("MOVE", "d", "/dav/d2"), " 204 ") && !t.exists("d") && t.content("d2/moved") == data);
+  // these would delete the source
+  for (const char* method : {"COPY", "MOVE"}) {
+    CHECK(has(t.move(method, "a", "/dav/a"), " 403 "));
+    CHECK(has(t.move(method, "a", "/dav/A"), " 403 "));
+    CHECK(has(t.move(method, "d2", "/dav/d2/e/x"), " 403 "));
+    CHECK(has(t.move(method, "d2/e", "/dav/d2"), " 403 "));
+    CHECK(has(t.move(method, "d2", "/dav/"), " 403 "));
+    CHECK(has(t.move(method, "a", "http://other/dav/x"), " 502 "));
+    CHECK(has(t.move(method, "a", "/other/x"), " 502 ") && has(t.move(method, "a", "/dav/../x"), " 502 "));
+    CHECK(has(t.move(method, "a", "/dav/missing/x"), " 409 "));
+    CHECK(has(t.move(method, "a", "/dav/" + std::string(1100, 'x')), " 414 "));
+    CHECK(has(t.request(std::string(method) + " /dav/a HTTP/1.1"), " 400 "));
+  }
+  CHECK(t.content("a") == data && t.content("d2/e/f") == "deep");
+}
+
+TEST(webdav_locks) {
+  WebDAVWriteTest t("webdav_locks");
+  t.dir.file("a", "a");
+  std::string token = t.lock("a");
+  CHECK(has(t.last, " 200 ") && has(t.last, "<D:lockroot><D:href>/dav/a</D:href>") && token.size() == 52);
+  CHECK(t.lock("a").empty() && has(t.last, " 423 "));
+  CHECK(has(t.put("a", "b"), " 423 ") && has(t.request("DELETE /dav/a HTTP/1.1"), " 423 ") && has(t.move("MOVE", "a", "/dav/b"), " 423 "));
+  CHECK(has(t.request("PROPPATCH /dav/a HTTP/1.1"), " 423 ") && t.content("a") == "a");
+  CHECK(has(t.request("PROPFIND /dav/a HTTP/1.1\r\nDepth: 0"), token.c_str()));
+  std::string header = "\r\nIf: (<" + token + ">)";
+  CHECK(has(t.put("a", "b", header), " 204 ") && t.content("a") == "b");
+  CHECK(has(t.request("LOCK /dav/a HTTP/1.1" + header), " 200 "));  // refresh
+  CHECK(has(t.request("LOCK /dav/a HTTP/1.1"), " 412 "));
+  CHECK(has(t.request("UNLOCK /dav/a HTTP/1.1\r\nLock-Token: <opaquelocktoken:x>"), " 409 "));
+  CHECK(has(t.request("UNLOCK /dav/a HTTP/1.1\r\nLock-Token: <" + token + ">"), " 204 "));
+  CHECK(has(t.put("a", "c"), " 204 "));
+  // the lock does not exist any more
+  CHECK(has(t.put("a", "x", header), " 412 ") && has(t.request("DELETE /dav/a HTTP/1.1" + header), " 412 ") && t.content("a") == "c");
+  // a directory protects its content; a locked file protects the directory
+  std::filesystem::create_directories(t.dir.path + "/d/e");
+  token = t.lock("d");
+  CHECK(has(t.put("d/e/x", "x"), " 423 ") && has(t.put("d/e/x", "x", "\r\nIf: </dav/d> (<" + token + ">)"), " 201 "));
+  CHECK(has(t.request("DELETE /dav/d HTTP/1.1\r\nIf: (<" + token + ">)"), " 204 "));
+  // the lock was removed together with the directory: new files are created by the lock
+  token = t.lock("d");
+  CHECK(has(t.last, " 201 ") && t.content("d") == "");
+  // shared locks
+  std::string s1 = t.lock("a", "shared"), s2 = t.lock("a", "shared");
+  CHECK(!s1.empty() && !s2.empty() && s1 != s2 && t.lock("a").empty());
+  CHECK(has(t.put("a", "x"), " 423 ") && has(t.put("a", "x", "\r\nIf: (<" + s2 + ">)"), " 204 "));
+}
+
+TEST(webdav_login) {
+  WebDAVWriteTest t("webdav_login");
+  t.extension.setLogin("user", "pass:word");
+  t.dir.file("a", "secret");
+  const char* valid = "\r\nAuthorization: Basic dXNlcjpwYXNzOndvcmQ=";
+  std::string r = t.request("GET /dav/a HTTP/1.1");
+  CHECK(has(r, " 401 ") && has(r, "WWW-Authenticate: Basic realm=\"TinyHttp\"") && !has(r, "secret"));
+  for (const char* header : {"\r\nAuthorization: Basic dXNlcjpwYXNz", "\r\nAuthorization: Basic ", "\r\nAuthorization: Bearer dXNlcjpwYXNzOndvcmQ=", "\r\nAuthorization: Basic dXNlcjpwYXNzOndvcmQ=x"}) {
+    CHECK(has(t.request(std::string("GET /dav/a HTTP/1.1") + header), " 401 "));
+    r = t.put("a", "changed", header);
+    CHECK(has(r, " 401 ") && has(r, "WWW-Authenticate") && t.content("a") == "secret");
+  }
+  CHECK(has(t.request("DELETE /dav/a HTTP/1.1"), " 401 ") && has(t.request("PROPFIND /dav HTTP/1.1\r\nDepth: 1"), " 401 "));
+  CHECK(has(t.request(std::string("GET /dav/a HTTP/1.1") + valid), "secret"));
+  CHECK(has(t.put("a", "changed", valid), " 204 ") && t.content("a") == "changed");
 }
 
 int main() {

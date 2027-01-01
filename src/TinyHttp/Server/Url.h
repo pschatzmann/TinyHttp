@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "TinyHttp/Basic/Str.h"
@@ -64,6 +65,17 @@ class Url {
             this->urlStr = url;
             this->urlStr.trim();
             parse();
+        }
+
+        /// Adds the path in the format which is needed for an url: the result is also valid in xml
+        static void addEncoded(Str &result, const char* path) {
+            for (const char* p = path; *p!=0; p++) {
+                unsigned char c = *p;
+                bool is_plain = (c>='a' && c<='z') || (c>='A' && c<='Z') || (c>='0' && c<='9') || strchr("/-_.~", c)!=nullptr;
+                char text[4];
+                snprintf(text, sizeof(text), is_plain ? "%c" : "%%%02X", c);
+                result += (const char*)text;
+            }
         }
 
     protected:

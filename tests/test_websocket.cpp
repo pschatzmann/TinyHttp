@@ -18,7 +18,7 @@ using std::string;
  * @brief Makes the internal helper functions available for the tests
  */
 struct Utils : public HttpWebSocket {
-  using HttpWebSocket::base64;
+  static Str base64(const uint8_t* data, int len) { return HttpBase64::encode(data, len); }
   using HttpWebSocket::isUTF8;
   static bool listContains(const char* list, const char* value) { return HttpHeader::listContains(list, value); }
 };

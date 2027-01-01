@@ -6,6 +6,8 @@
 #include "TinyHttp/Server/HttpLogger.h"
 #include "TinyHttp/Server/HttpNetwork.h"
 #include "TinyHttp/Server/HttpStreamUtils.h"
+#include "TinyHttp/Server/HttpBase64.h"
+#include "TinyHttp/Server/HttpRandom.h"
 #include "TinyHttp/WebSocket/HttpSHA1.h"
 
 namespace tinyhttp {
@@ -184,17 +186,17 @@ class HttpWebSocket {
             sha.update((const uint8_t*)guid, strlen(guid));
             uint8_t hash[HttpSHA1::HashLength];
             sha.finish(hash);
-            return base64(hash, sizeof(hash));
+            return HttpBase64::encode(hash, sizeof(hash));
         }
 
         /// Creates a new Sec-WebSocket-Key
         static Str createKey() {
             uint8_t data[16];
             for (int j=0;j<16;j+=4) {
-                uint32_t value = random32();
+                uint32_t value = HttpRandom::value();
                 memcpy(data+j, &value, 4);
             }
-            return base64(data, sizeof(data));
+            return HttpBase64::encode(data, sizeof(data));
         }
 
     protected:
@@ -238,35 +240,6 @@ class HttpWebSocket {
         bool is_ping_open = false;
 
         // ---- helper functions
-
-        /// Encodes the data as base64
-        static Str base64(const uint8_t* data, int len) {
-            static const char* const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-            Str result((len+2)/3*4+1);
-            for (int j=0;j<len;j+=3) {
-                int open = len-j;
-                uint32_t value = (uint32_t)data[j]<<16;
-                if (open>1) value |= (uint32_t)data[j+1]<<8;
-                if (open>2) value |= data[j+2];
-                char out[5] = {chars[value>>18 & 63], chars[value>>12 & 63],
-                    open>1 ? chars[value>>6 & 63] : '=', open>2 ? chars[value & 63] : '=', 0};
-                result += (const char*)out;
-            }
-            return result;
-        }
-
-        /// Random number: we use the hardware if this is supported
-        static uint32_t random32() {
-#if defined(ESP32)
-            return esp_random();
-#elif defined(ESP8266)
-            return ESP.random();
-#else
-            // the sequence of random() is always the same if it was not initialized
-            uint32_t value = ((uint32_t)random(0x10000L) << 16) | (uint32_t)random(0x10000L);
-            return value ^ ((uint32_t)micros() * 2654435761UL);
-#endif
-        }
 
         /// Checks if the data is valid UTF-8
         static bool isUTF8(const uint8_t* data, size_t len) {
@@ -325,7 +298,7 @@ class HttpWebSocket {
             }
             uint8_t mask[4] = {0};
             if (is_client) {
-                uint32_t value = random32();
+                uint32_t value = HttpRandom::value();
                 memcpy(mask, &value, 4);
                 memcpy(buffer+pos, mask, 4);
                 pos += 4;

@@ -19,7 +19,7 @@ if(NOT arduinojson_POPULATED)
 endif()
 
 foreach(example
-    client server serverEthernet serverHttpForm serverLog serverMP3 serverPDF serverSD serverStream serverWithTask ticker webSocketClient webSocketServer
+    client server serverEthernet serverHttpForm serverLog serverMP3 serverPDF serverSD serverStream serverWithTask ticker webDAVClient webDAVClientSD webDAVServer webSocketClient webSocketServer
     webservice/webservice webservice/webservice-ext webservice/webservice-html
     webservice/webservice-html-dns webservice/webservice-html-tunnel
     zany_experiments/serverWebCopy zany_experiments/webCopy)
@@ -29,6 +29,9 @@ foreach(example
                  DEFINITIONS HTTP_PORT=${TINYHTTP_EXAMPLE_PORT})
   target_include_directories(example_${sketch} PRIVATE
                              ${tinypdf_SOURCE_DIR}/src ${arduinojson_SOURCE_DIR}/src)
+  # the WebDAV clients use the webDAVServer example
+  target_compile_definitions(example_${sketch} PRIVATE
+                             WEBDAV_URL="http://127.0.0.1:${TINYHTTP_EXAMPLE_PORT}/dav")
   # like the Arduino IDE
   target_compile_options(example_${sketch} PRIVATE -include Arduino.h)
   # arduino_sketch() activates -Werror: optimized builds report an unused result in the
