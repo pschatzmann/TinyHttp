@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.5.0</span>
+   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.5.1</span>
    </div>
   </td>
  </tr>
@@ -73,6 +73,7 @@ $(function() {
 
 <h3><a id="index_s" name="index_s"></a>- s -</h3><ul>
 <li>schedule()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_ticker.html#a3ca0e8b7836a900167d84a2960e1e9ff">tinyhttp::Ticker</a></li>
+<li>send()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_http_request.html#a6ec6debfcf2f78f72521dcfff8a3bfaf">tinyhttp::HttpRequest</a></li>
 <li>sendBinary()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_extension_web_socket.html#ad22020f62f3a0de391d7d195a768b957">tinyhttp::ExtensionWebSocket</a>, <a class="el" href="classtinyhttp_1_1_http_web_socket.html#a101cb04c7befa872eca8cce507938630">tinyhttp::HttpWebSocket</a>, <a class="el" href="classtinyhttp_1_1_http_web_socket_client.html#aeb82af39a51053a11a0843ec933590dc">tinyhttp::HttpWebSocketClient</a></li>
 <li>sendText()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_extension_web_socket.html#a6b43c1f1464e64b7eee13ab6e7926ec3">tinyhttp::ExtensionWebSocket</a>, <a class="el" href="classtinyhttp_1_1_http_web_socket.html#adfa583273894fcfda5ca9c6a4575840f">tinyhttp::HttpWebSocket</a>, <a class="el" href="classtinyhttp_1_1_http_web_socket_client.html#ac7edb640f8d0183b9dd8779fe21f621e">tinyhttp::HttpWebSocketClient</a></li>
 <li>set()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_str.html#a21bc6d5aa4dafc59c2b6f380b8c4c99f">tinyhttp::Str</a>, <a class="el" href="classtinyhttp_1_1_str_view.html#aa742d688d70a19548d742a157dcfb9c2">tinyhttp::StrView</a></li>
@@ -82,6 +83,7 @@ $(function() {
 <li>setLength()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_str_view.html#a3a4e7e033711534ecbfb957825665066">tinyhttp::StrView</a></li>
 <li>setLengthUndo()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_str_view.html#a50c9b8b606745426791bafcc5bd1ec4a">tinyhttp::StrView</a></li>
 <li>setLocalIP()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_http_server.html#aaf65d9358dd0bd02a28eae66f319e9f3">tinyhttp::HttpServer</a></li>
+<li>setLogin()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_extension_web_d_a_v.html#a9e5adfecc79b8478aec6539152efdc9b">tinyhttp::ExtensionWebDAV</a>, <a class="el" href="classtinyhttp_1_1_http_web_d_a_v_client.html#af27563acc3af3e3479a37e7afe9cae54">tinyhttp::HttpWebDAVClient</a></li>
 <li>setMaxClients()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_extension_web_socket.html#ac0d112cf505a3a18002a49d696b06c81">tinyhttp::ExtensionWebSocket</a></li>
 <li>setMaxHeaderLineLength()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_http_server.html#a5431738ccc2317313f2355ba1101a343">tinyhttp::HttpServer</a></li>
 <li>setMaxLineLength()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_http_header.html#a7f1e739d80544b1bbde329b52a2c583c">tinyhttp::HttpHeader</a></li>
@@ -100,9 +102,12 @@ $(function() {
 <li>setRetryDelay()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_extension_music_file_stream.html#ae41bf92d94c871d5369286860b3d1e58">tinyhttp::ExtensionMusicFileStream</a></li>
 <li>setStackFile()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_web_copy.html#af40d16bf8f0c61345005b538363ea4bb">tinyhttp::WebCopy</a></li>
 <li>setTargetPath()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_s_d_file_name_mgr.html#a1337e7232a916c0d234124b6297bc919">tinyhttp::SDFileNameMgr</a>, <a class="el" href="classtinyhttp_1_1_web_copy.html#a8d393d0895a0474c678561ad4d9af545">tinyhttp::WebCopy</a></li>
-<li>setTimeout()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_http_connection.html#a4c568cc84bc82d548aca62e2b4f028b8">tinyhttp::HttpConnection</a>, <a class="el" href="classtinyhttp_1_1_http_header.html#a764b7fdff154bf8f7f2a2ef4a80fcfc3">tinyhttp::HttpHeader</a>, <a class="el" href="classtinyhttp_1_1_http_request.html#ae897523f5f0c72a6627893930e87f244">tinyhttp::HttpRequest</a>, <a class="el" href="classtinyhttp_1_1_http_server.html#a030d5f6f01bb4944a09eb3b69eb04a4b">tinyhttp::HttpServer</a>, <a class="el" href="classtinyhttp_1_1_http_web_socket_client.html#a43446cef12ae9de5333740190962fe74">tinyhttp::HttpWebSocketClient</a></li>
+<li>setTimeout()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_http_connection.html#a4c568cc84bc82d548aca62e2b4f028b8">tinyhttp::HttpConnection</a>, <a class="el" href="classtinyhttp_1_1_http_header.html#a764b7fdff154bf8f7f2a2ef4a80fcfc3">tinyhttp::HttpHeader</a>, <a class="el" href="classtinyhttp_1_1_http_request.html#ae897523f5f0c72a6627893930e87f244">tinyhttp::HttpRequest</a>, <a class="el" href="classtinyhttp_1_1_http_server.html#a030d5f6f01bb4944a09eb3b69eb04a4b">tinyhttp::HttpServer</a>, <a class="el" href="classtinyhttp_1_1_http_web_d_a_v_client.html#a97a443c8a115df4300b8a1d1bb3688e5">tinyhttp::HttpWebDAVClient</a>, <a class="el" href="classtinyhttp_1_1_http_web_socket_client.html#a43446cef12ae9de5333740190962fe74">tinyhttp::HttpWebSocketClient</a></li>
+<li>setWritable()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_extension_web_d_a_v.html#acc20d8ebcf704a18e747ca075ad64a6d">tinyhttp::ExtensionWebDAV</a></li>
+<li>start()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_http_web_d_a_v_client.html#aae59dbb75b6e4144473836fe36dcfd64">tinyhttp::HttpWebDAVClient</a></li>
 <li>startDump()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_web_copy.html#a19a6776ac968ca86e78ddd2132dc22b6">tinyhttp::WebCopy</a></li>
 <li>startsWith()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_str_view.html#a688849cec0fe82ae86ee22fa370775fe">tinyhttp::StrView</a></li>
+<li>status()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_http_web_d_a_v_client.html#a3ba87e0464801e4b35ad7bae3206bdd9">tinyhttp::HttpWebDAVClient</a></li>
 <li>stop()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_extension_e_s_p_task.html#aa2ccddc15e13a90fc7207b121d65abf2">tinyhttp::ExtensionESPTask</a>, <a class="el" href="classtinyhttp_1_1_http_web_socket.html#a81b2859040a6cec0a17c694d3018c55a">tinyhttp::HttpWebSocket</a>, <a class="el" href="classtinyhttp_1_1_ticker.html#a8005e24ef8627b1b84286275c0df586f">tinyhttp::Ticker</a></li>
 <li>stopAll()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_ticker.html#a0c90114256432d558c8be07c0e083d1a">tinyhttp::Ticker</a></li>
 <li>StrView()&#160;:&#160;<a class="el" href="classtinyhttp_1_1_str_view.html#af6f60a3892629d73813b6caec61ebfea">tinyhttp::StrView</a></li>

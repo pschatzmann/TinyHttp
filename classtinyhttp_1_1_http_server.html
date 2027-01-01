@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.5.0</span>
+   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.5.1</span>
    </div>
   </td>
  </tr>
@@ -76,6 +76,7 @@ $(function() {
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-static-methods">Static Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
@@ -122,7 +123,7 @@ template&lt;<a class="el" href="classtinyhttp_1_1_vector.html">class</a> <a clas
 <tr class="memdesc:a1edf6e606d14767d822ff122bb65c6b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts the server on the indicated port. <br /></td></tr>
 <tr class="separator:a1edf6e606d14767d822ff122bb65c6b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3e28b3aa2e0a9a98c5c483d214c9ed94" id="r_a3e28b3aa2e0a9a98c5c483d214c9ed94"><td class="memItemLeft" align="right" valign="top"><a id="a3e28b3aa2e0a9a98c5c483d214c9ed94" name="a3e28b3aa2e0a9a98c5c483d214c9ed94"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>begin</b> (<a class="el" href="classtinyhttp_1_1_vector.html">int</a> port, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">ssid</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">password</a>)</td></tr>
+<a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>begin</b> (<a class="el" href="classtinyhttp_1_1_vector.html">int</a> port, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">ssid</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *password)</td></tr>
 <tr class="memdesc:a3e28b3aa2e0a9a98c5c483d214c9ed94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts the server on the indicated port - calls WiFi.begin(ssid, password);. <br /></td></tr>
 <tr class="separator:a3e28b3aa2e0a9a98c5c483d214c9ed94"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac62c807e8315f8f496ffaf4cd0946182" id="r_ac62c807e8315f8f496ffaf4cd0946182"><td class="memItemLeft" align="right" valign="top"><a id="ac62c807e8315f8f496ffaf4cd0946182" name="ac62c807e8315f8f496ffaf4cd0946182"></a>
@@ -157,6 +158,8 @@ template&lt;<a class="el" href="classtinyhttp_1_1_vector.html">class</a> <a clas
 <a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>endClient</b> ()</td></tr>
 <tr class="memdesc:a5d63c8f7170d736f3623f6d9c99cc5aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">closes the connection to the current client_ptr <br /></td></tr>
 <tr class="separator:a5d63c8f7170d736f3623f6d9c99cc5aa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a87b93b246ccbbf8b1b01022782fb7fa5" id="r_a87b93b246ccbbf8b1b01022782fb7fa5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinyhttp_1_1_http_server.html#a87b93b246ccbbf8b1b01022782fb7fa5">isLoginValid</a> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *user, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *password)</td></tr>
+<tr class="separator:a87b93b246ccbbf8b1b01022782fb7fa5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7b66f3ae2446ba90a31b4bedc99310ec" id="r_a7b66f3ae2446ba90a31b4bedc99310ec"><td class="memItemLeft" align="right" valign="top"><a id="a7b66f3ae2446ba90a31b4bedc99310ec" name="a7b66f3ae2446ba90a31b4bedc99310ec"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>localHost</b> ()</td></tr>
 <tr class="memdesc:a7b66f3ae2446ba90a31b4bedc99310ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determines the local ip address. <br /></td></tr>
@@ -166,7 +169,7 @@ template&lt;<a class="el" href="classtinyhttp_1_1_vector.html">class</a> <a clas
 <tr class="memdesc:a43b1773580c00cf847f78753177234bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provides the local ip address: by default this is the address of the WiFi. <br /></td></tr>
 <tr class="separator:a43b1773580c00cf847f78753177234bb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a50bd62d94267038636140056f7f702e6" id="r_a50bd62d94267038636140056f7f702e6"><td class="memItemLeft" align="right" valign="top"><a id="a50bd62d94267038636140056f7f702e6" name="a50bd62d94267038636140056f7f702e6"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>login</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">ssid</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">password</a>)</td></tr>
+<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>login</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">ssid</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *password)</td></tr>
 <tr class="memdesc:a50bd62d94267038636140056f7f702e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts the Wifi connection. <br /></td></tr>
 <tr class="separator:a50bd62d94267038636140056f7f702e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0437d08afbec8182befcc63d849c7f3e" id="r_a0437d08afbec8182befcc63d849c7f3e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinyhttp_1_1_http_server.html#a0437d08afbec8182befcc63d849c7f3e">on</a> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *url, TinyMethodID method, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *mime, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">result</a>)</td></tr>
@@ -203,29 +206,29 @@ template&lt;<a class="el" href="classtinyhttp_1_1_vector.html">class</a> <a clas
 <tr class="memdesc:a76ace3e1e7a193a566d3e4389fda4d3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">removes an extension together with its handlers <br /></td></tr>
 <tr class="separator:a76ace3e1e7a193a566d3e4389fda4d3b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab5268c194f8696ed7daf3662d9a83801" id="r_ab5268c194f8696ed7daf3662d9a83801"><td class="memItemLeft" align="right" valign="top"><a id="ab5268c194f8696ed7daf3662d9a83801" name="ab5268c194f8696ed7daf3662d9a83801"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>reply</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">contentType</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *str, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> <a class="el" href="classtinyhttp_1_1_vector.html">status</a>=200, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>=SUCCESS)</td></tr>
+<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>reply</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">contentType</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *str, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> status=200, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>=SUCCESS)</td></tr>
 <tr class="memdesc:ab5268c194f8696ed7daf3662d9a83801"><td class="mdescLeft">&#160;</td><td class="mdescRight">write reply - string with header size <br /></td></tr>
 <tr class="separator:ab5268c194f8696ed7daf3662d9a83801"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa9e7c0ddd69facbc9224e564e85f1538" id="r_aa9e7c0ddd69facbc9224e564e85f1538"><td class="memItemLeft" align="right" valign="top"><a id="aa9e7c0ddd69facbc9224e564e85f1538" name="aa9e7c0ddd69facbc9224e564e85f1538"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>reply</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">contentType</a>, <a class="el" href="classtinyhttp_1_1_http_request.html">HttpRequest</a> &amp;request, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> <a class="el" href="classtinyhttp_1_1_vector.html">status</a>=200, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>=SUCCESS)</td></tr>
+<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>reply</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">contentType</a>, <a class="el" href="classtinyhttp_1_1_http_request.html">HttpRequest</a> &amp;request, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> status=200, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>=SUCCESS)</td></tr>
 <tr class="memdesc:aa9e7c0ddd69facbc9224e564e85f1538"><td class="mdescLeft">&#160;</td><td class="mdescRight">write reply - forwards the data of a http request <br /></td></tr>
 <tr class="separator:aa9e7c0ddd69facbc9224e564e85f1538"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afa4406edfd3eb45409d6fdd7d54c4626" id="r_afa4406edfd3eb45409d6fdd7d54c4626"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinyhttp_1_1_http_server.html#afa4406edfd3eb45409d6fdd7d54c4626">reply</a> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">contentType</a>, Stream &amp;<a class="el" href="classtinyhttp_1_1_vector.html">inputStream</a>, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> size, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> <a class="el" href="classtinyhttp_1_1_vector.html">status</a>=200, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>=SUCCESS)</td></tr>
+<tr class="memitem:afa4406edfd3eb45409d6fdd7d54c4626" id="r_afa4406edfd3eb45409d6fdd7d54c4626"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinyhttp_1_1_http_server.html#afa4406edfd3eb45409d6fdd7d54c4626">reply</a> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">contentType</a>, Stream &amp;<a class="el" href="classtinyhttp_1_1_vector.html">inputStream</a>, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> size, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> status=200, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>=SUCCESS)</td></tr>
 <tr class="separator:afa4406edfd3eb45409d6fdd7d54c4626"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1a18a8cd3f3d28c82c4b4f5eef28f5cd" id="r_a1a18a8cd3f3d28c82c4b4f5eef28f5cd"><td class="memItemLeft" align="right" valign="top"><a id="a1a18a8cd3f3d28c82c4b4f5eef28f5cd" name="a1a18a8cd3f3d28c82c4b4f5eef28f5cd"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>reply</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">contentType</a>, <a class="el" href="classtinyhttp_1_1_vector.html">void</a>(*callback)(Stream &amp;out), <a class="el" href="classtinyhttp_1_1_vector.html">int</a> <a class="el" href="classtinyhttp_1_1_vector.html">status</a>=200, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>=SUCCESS)</td></tr>
+<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>reply</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">contentType</a>, <a class="el" href="classtinyhttp_1_1_vector.html">void</a>(*callback)(Stream &amp;out), <a class="el" href="classtinyhttp_1_1_vector.html">int</a> status=200, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>=SUCCESS)</td></tr>
 <tr class="memdesc:a1a18a8cd3f3d28c82c4b4f5eef28f5cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">write reply - using callback that writes to stream <br /></td></tr>
 <tr class="separator:a1a18a8cd3f3d28c82c4b4f5eef28f5cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a064494a0a698ae3143d4ab30de781cd2" id="r_a064494a0a698ae3143d4ab30de781cd2"><td class="memItemLeft" align="right" valign="top"><a id="a064494a0a698ae3143d4ab30de781cd2" name="a064494a0a698ae3143d4ab30de781cd2"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>reply</b> (<a class="el" href="classtinyhttp_1_1_vector.html">int</a> <a class="el" href="classtinyhttp_1_1_vector.html">status</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>)</td></tr>
+<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>reply</b> (<a class="el" href="classtinyhttp_1_1_vector.html">int</a> status, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>)</td></tr>
 <tr class="memdesc:a064494a0a698ae3143d4ab30de781cd2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the status and message to the reply. <br /></td></tr>
 <tr class="separator:a064494a0a698ae3143d4ab30de781cd2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6586dbcfead12ce220c4d52352048764" id="r_a6586dbcfead12ce220c4d52352048764"><td class="memItemLeft" align="right" valign="top"><a id="a6586dbcfead12ce220c4d52352048764" name="a6586dbcfead12ce220c4d52352048764"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>replyChunked</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">contentType</a>, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> <a class="el" href="classtinyhttp_1_1_vector.html">status</a>=200, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>=SUCCESS)</td></tr>
+<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>replyChunked</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">contentType</a>, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> status=200, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>=SUCCESS)</td></tr>
 <tr class="memdesc:a6586dbcfead12ce220c4d52352048764"><td class="mdescLeft">&#160;</td><td class="mdescRight">start of chunked reply: use <a class="el" href="classtinyhttp_1_1_http_chunk_writer.html" title="Writes the data chunked to the actual client.">HttpChunkWriter</a> to provde the data <br /></td></tr>
 <tr class="separator:a6586dbcfead12ce220c4d52352048764"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac1eac40f523945e8d7845858b4efde42" id="r_ac1eac40f523945e8d7845858b4efde42"><td class="memItemLeft" align="right" valign="top"><a id="ac1eac40f523945e8d7845858b4efde42" name="ac1eac40f523945e8d7845858b4efde42"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>replyChunked</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">contentType</a>, Stream &amp;<a class="el" href="classtinyhttp_1_1_vector.html">inputStream</a>, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> <a class="el" href="classtinyhttp_1_1_vector.html">status</a>=200, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>=SUCCESS)</td></tr>
+<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>replyChunked</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">contentType</a>, Stream &amp;<a class="el" href="classtinyhttp_1_1_vector.html">inputStream</a>, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> status=200, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">msg</a>=SUCCESS)</td></tr>
 <tr class="memdesc:ac1eac40f523945e8d7845858b4efde42"><td class="mdescLeft">&#160;</td><td class="mdescRight">chunked reply with data from an input stream <br /></td></tr>
 <tr class="separator:ac1eac40f523945e8d7845858b4efde42"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:addbdbdc880e3244479d89cfd4d6396bb" id="r_addbdbdc880e3244479d89cfd4d6396bb"><td class="memItemLeft" align="right" valign="top"><a id="addbdbdc880e3244479d89cfd4d6396bb" name="addbdbdc880e3244479d89cfd4d6396bb"></a>
@@ -244,6 +247,8 @@ template&lt;<a class="el" href="classtinyhttp_1_1_vector.html">class</a> <a clas
 <a class="el" href="classtinyhttp_1_1_http_request_header.html">HttpRequestHeader</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>requestHeader</b> ()</td></tr>
 <tr class="memdesc:a32c5069d272f5f209f871d0040ae6986"><td class="mdescLeft">&#160;</td><td class="mdescRight">provides the request header <br /></td></tr>
 <tr class="separator:a32c5069d272f5f209f871d0040ae6986"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abcb329f3c363b8f14bc3342416fc8883" id="r_abcb329f3c363b8f14bc3342416fc8883"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinyhttp_1_1_http_server.html#abcb329f3c363b8f14bc3342416fc8883">requireLogin</a> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *user, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *password, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">realm</a>=&quot;TinyHttp&quot;)</td></tr>
+<tr class="separator:abcb329f3c363b8f14bc3342416fc8883"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad084feacf1d29e1f44de0e018707d829" id="r_ad084feacf1d29e1f44de0e018707d829"><td class="memItemLeft" align="right" valign="top"><a id="ad084feacf1d29e1f44de0e018707d829" name="ad084feacf1d29e1f44de0e018707d829"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>rewrite</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *from, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *to)</td></tr>
 <tr class="memdesc:ad084feacf1d29e1f44de0e018707d829"><td class="mdescLeft">&#160;</td><td class="mdescRight">adds a rewrite rule <br /></td></tr>
@@ -269,6 +274,13 @@ template&lt;<a class="el" href="classtinyhttp_1_1_vector.html">class</a> <a clas
 <a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>setTimeout</b> (<a class="el" href="classtinyhttp_1_1_vector.html">int</a> timeout)</td></tr>
 <tr class="memdesc:a030d5f6f01bb4944a09eb3b69eb04a4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defines the client timeout in milliseconds. <br /></td></tr>
 <tr class="separator:a030d5f6f01bb4944a09eb3b69eb04a4b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a5eb7b3ae050e7204d4cac0a6ba755acd" id="r_a5eb7b3ae050e7204d4cac0a6ba755acd"><td class="memItemLeft" align="right" valign="top"><a id="a5eb7b3ae050e7204d4cac0a6ba755acd" name="a5eb7b3ae050e7204d4cac0a6ba755acd"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>putLoginRequest</b> (<a class="el" href="classtinyhttp_1_1_http_reply_header.html">HttpReplyHeader</a> &amp;header, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">realm</a>)</td></tr>
+<tr class="memdesc:a5eb7b3ae050e7204d4cac0a6ba755acd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds the request for a login to the header of a 401 reply. <br /></td></tr>
+<tr class="separator:a5eb7b3ae050e7204d4cac0a6ba755acd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
@@ -424,6 +436,43 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a87b93b246ccbbf8b1b01022782fb7fa5" name="a87b93b246ccbbf8b1b01022782fb7fa5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87b93b246ccbbf8b1b01022782fb7fa5">&#9670;&#160;</a></span>isLoginValid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classtinyhttp_1_1_vector.html">bool</a> tinyhttp::HttpServer::isLoginValid </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *&#160;</td>
+          <td class="paramname"><em>user</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *&#160;</td>
+          <td class="paramname"><em>password</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Checks the user and password (Basic authentication). Without https they can be read by others in the same network </p>
+
+</div>
+</div>
 <a id="abeb95826a84ea16c48556336a06dc26b" name="abeb95826a84ea16c48556336a06dc26b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abeb95826a84ea16c48556336a06dc26b">&#9670;&#160;</a></span>matchesMime()</h2>
 
@@ -562,6 +611,49 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>write reply - copies the indicated number of bytes from the input stream. If the size is negative we send all available data without Content-Length </p>
+
+</div>
+</div>
+<a id="abcb329f3c363b8f14bc3342416fc8883" name="abcb329f3c363b8f14bc3342416fc8883"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abcb329f3c363b8f14bc3342416fc8883">&#9670;&#160;</a></span>requireLogin()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classtinyhttp_1_1_vector.html">bool</a> tinyhttp::HttpServer::requireLogin </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *&#160;</td>
+          <td class="paramname"><em>user</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *&#160;</td>
+          <td class="paramname"><em>password</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *&#160;</td>
+          <td class="paramname"><em>realm</em> = <code>&quot;TinyHttp&quot;</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Same as above, but we ask for the login with a 401 reply if it is not valid: call this at the beginning of your handler and just return if the result is false </p>
 
 </div>
 </div>

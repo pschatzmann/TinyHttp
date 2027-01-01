@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.5.0</span>
+   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.5.1</span>
    </div>
   </td>
  </tr>
@@ -106,9 +106,9 @@ $(document).ready(function() { init_codefold(0); });
 <div class="foldopen" id="foldopen00028" data-start="{" data-end="}">
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno"><a class="line" href="classtinyhttp_1_1_mime_resolver.html#ad421ec518c7df7a84a556ae9b2d2ceab">   28</a></span>        <span class="keyword">virtual</span> <span class="keyword">const</span> <span class="keywordtype">char</span>* <a class="code hl_function" href="classtinyhttp_1_1_mime_resolver.html#ad421ec518c7df7a84a556ae9b2d2ceab">getMime</a>(<span class="keyword">const</span> <span class="keywordtype">char</span>* <a class="code hl_class" href="classtinyhttp_1_1_vector.html">newName</a>){</div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>            <span class="keywordflow">if</span> (mime_extensions!=<span class="keyword">nullptr</span>){</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>                <a class="code hl_class" href="classtinyhttp_1_1_str_view.html">StrView</a> <a class="code hl_class" href="classtinyhttp_1_1_vector.html">name</a>(<a class="code hl_class" href="classtinyhttp_1_1_vector.html">newName</a>);</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>                <a class="code hl_class" href="classtinyhttp_1_1_str_view.html">StrView</a> name(<a class="code hl_class" href="classtinyhttp_1_1_vector.html">newName</a>);</div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>                <span class="keywordflow">for</span> (<span class="keywordtype">int</span> <a class="code hl_class" href="classtinyhttp_1_1_vector.html">j</a>=0; mime_extensions[<a class="code hl_class" href="classtinyhttp_1_1_vector.html">j</a>].mime != <span class="keyword">nullptr</span>;<a class="code hl_class" href="classtinyhttp_1_1_vector.html">j</a>++){</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>                    <span class="keywordflow">if</span> (<a class="code hl_class" href="classtinyhttp_1_1_vector.html">name</a>.endsWithIgnoreCase(mime_extensions[<a class="code hl_class" href="classtinyhttp_1_1_vector.html">j</a>].extension)){</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>                    <span class="keywordflow">if</span> (name.<a class="code hl_function" href="classtinyhttp_1_1_str_view.html#a162bd19032f76f19c6a5209630afd48b">endsWithIgnoreCase</a>(mime_extensions[<a class="code hl_class" href="classtinyhttp_1_1_vector.html">j</a>].extension)){</div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>                        <span class="keywordflow">return</span> mime_extensions[<a class="code hl_class" href="classtinyhttp_1_1_vector.html">j</a>].mime;</div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>                    }</div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>                }</div>
@@ -147,6 +147,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="aclasstinyhttp_1_1_mime_resolver_html_ad421ec518c7df7a84a556ae9b2d2ceab"><div class="ttname"><a href="classtinyhttp_1_1_mime_resolver.html#ad421ec518c7df7a84a556ae9b2d2ceab">tinyhttp::MimeResolver::getMime</a></div><div class="ttdeci">virtual const char * getMime(const char *newName)</div><div class="ttdoc">determines the mime type from the file extension</div><div class="ttdef"><b>Definition</b> MimeResolver.h:28</div></div>
 <div class="ttc" id="aclasstinyhttp_1_1_str_html"><div class="ttname"><a href="classtinyhttp_1_1_str.html">tinyhttp::Str</a></div><div class="ttdoc">Str which keeps the data on the heap. We grow the allocated memory only if the copy source is not fit...</div><div class="ttdef"><b>Definition</b> Str.h:23</div></div>
 <div class="ttc" id="aclasstinyhttp_1_1_str_view_html"><div class="ttname"><a href="classtinyhttp_1_1_str_view.html">tinyhttp::StrView</a></div><div class="ttdoc">A simple wrapper to provide string functions on char*. If the underlying char* is a const we do not a...</div><div class="ttdef"><b>Definition</b> StrView.h:19</div></div>
+<div class="ttc" id="aclasstinyhttp_1_1_str_view_html_a162bd19032f76f19c6a5209630afd48b"><div class="ttname"><a href="classtinyhttp_1_1_str_view.html#a162bd19032f76f19c6a5209630afd48b">tinyhttp::StrView::endsWithIgnoreCase</a></div><div class="ttdeci">virtual bool endsWithIgnoreCase(const char *str)</div><div class="ttdoc">checks if the string ends with the indicated substring</div><div class="ttdef"><b>Definition</b> StrView.h:191</div></div>
 <div class="ttc" id="aclasstinyhttp_1_1_vector_html"><div class="ttname"><a href="classtinyhttp_1_1_vector.html">tinyhttp::Vector</a></div><div class="ttdoc">Vector implementation which provides the most important methods as defined by std::vector....</div><div class="ttdef"><b>Definition</b> Vector.h:22</div></div>
 <div class="ttc" id="astructtinyhttp_1_1_mime_extension_html"><div class="ttname"><a href="structtinyhttp_1_1_mime_extension.html">tinyhttp::MimeExtension</a></div><div class="ttdoc">Mapping from file extensions to mime types.</div><div class="ttdef"><b>Definition</b> HttpCommon.h:9</div></div>
 </div><!-- fragment --></div><!-- contents -->

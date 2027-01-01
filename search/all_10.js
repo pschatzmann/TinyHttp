@@ -11,5 +11,6 @@ var searchData=
   ['tolong_8',['toLong',['../classtinyhttp_1_1_str_view.html#afe50b40a2ea33607b5683a3d34088335',1,'tinyhttp::StrView']]],
   ['tolowercase_9',['toLowerCase',['../classtinyhttp_1_1_str_view.html#a558d8e998156715d89a30e72c08c5243',1,'tinyhttp::StrView']]],
   ['touppercase_10',['toUpperCase',['../classtinyhttp_1_1_str_view.html#a540d078c88102e6a159810168c5456d2',1,'tinyhttp::StrView']]],
-  ['trim_11',['trim',['../classtinyhttp_1_1_str_view.html#a37d1c06cd48faa67897246a4bc3ed078',1,'tinyhttp::StrView']]]
+  ['transfer_11',['Transfer',['../structtinyhttp_1_1_extension_web_d_a_v_1_1_transfer.html',1,'tinyhttp::ExtensionWebDAV']]],
+  ['trim_12',['trim',['../classtinyhttp_1_1_str_view.html#a37d1c06cd48faa67897246a4bc3ed078',1,'tinyhttp::StrView']]]
 ];

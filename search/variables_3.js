@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['mime_0',['mime',['../classtinyhttp_1_1_http_request_handler_line.html#a2f6814592c41ada794a824ce9dbe8b0b',1,'tinyhttp::HttpRequestHandlerLine']]]
+  ['last_5fmodified_0',['last_modified',['../structtinyhttp_1_1_http_web_d_a_v_entry.html#adbde5954bf0e63762191170b2ade06b1',1,'tinyhttp::HttpWebDAVEntry']]]
 ];

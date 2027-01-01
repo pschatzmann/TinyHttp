@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.5.0</span>
+   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.5.1</span>
    </div>
   </td>
  </tr>
@@ -75,6 +75,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-static-methods">Static Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
@@ -116,6 +117,10 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a26d6acc2ace797b3b2298c2dd1c03f6c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a340a3288b6f39f3f1203565b8c0f5d2b" id="r_a340a3288b6f39f3f1203565b8c0f5d2b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtinyhttp_1_1_http_request_header.html">HttpRequestHeader</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinyhttp_1_1_http_request.html#a340a3288b6f39f3f1203565b8c0f5d2b">header</a> ()</td></tr>
 <tr class="separator:a340a3288b6f39f3f1203565b8c0f5d2b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa194c4d1c4ceea7fa24b191f483a8935" id="r_aa194c4d1c4ceea7fa24b191f483a8935"><td class="memItemLeft" align="right" valign="top"><a id="aa194c4d1c4ceea7fa24b191f483a8935" name="aa194c4d1c4ceea7fa24b191f483a8935"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>isBodyComplete</b> ()</td></tr>
+<tr class="memdesc:aa194c4d1c4ceea7fa24b191f483a8935"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if <a class="el" href="classtinyhttp_1_1_http_request.html#aa6897350b447c76d261451f6c87f598d" title="Reads the data of the reply: waits for the data if necessary and returns 0 at the end.">readBody()</a> has provided all the data: false if the connection was lost. <br /></td></tr>
+<tr class="separator:aa194c4d1c4ceea7fa24b191f483a8935"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a006a888b86186b3faf80ef1a1c296b09" id="r_a006a888b86186b3faf80ef1a1c296b09"><td class="memItemLeft" align="right" valign="top"><a id="a006a888b86186b3faf80ef1a1c296b09" name="a006a888b86186b3faf80ef1a1c296b09"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>operator bool</b> ()</td></tr>
 <tr class="separator:a006a888b86186b3faf80ef1a1c296b09"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -128,6 +133,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a1fbc75f8ff3d52acef678b304324a4ea" id="r_a1fbc75f8ff3d52acef678b304324a4ea"><td class="memItemLeft" align="right" valign="top"><a id="a1fbc75f8ff3d52acef678b304324a4ea" name="a1fbc75f8ff3d52acef678b304324a4ea"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">virtual</a> <a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><b>put</b> (<a class="el" href="classtinyhttp_1_1_url.html">Url</a> &amp;url, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *mime, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *data, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> len=-1)</td></tr>
 <tr class="separator:a1fbc75f8ff3d52acef678b304324a4ea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2a8ba00682e43aab117e2b3b61d68567" id="r_a2a8ba00682e43aab117e2b3b61d68567"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtinyhttp_1_1_vector.html">virtual</a> <a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinyhttp_1_1_http_request.html#a2a8ba00682e43aab117e2b3b61d68567">put</a> (<a class="el" href="classtinyhttp_1_1_url.html">Url</a> &amp;url, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *mime, Stream &amp;<a class="el" href="classtinyhttp_1_1_vector.html">in</a>, <a class="el" href="classtinyhttp_1_1_vector.html">uint32_t</a> size)</td></tr>
+<tr class="separator:a2a8ba00682e43aab117e2b3b61d68567"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4ece3d63215939d4cfed68eec087c7d4" id="r_a4ece3d63215939d4cfed68eec087c7d4"><td class="memItemLeft" align="right" valign="top"><a id="a4ece3d63215939d4cfed68eec087c7d4" name="a4ece3d63215939d4cfed68eec087c7d4"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">virtual</a> <a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><b>read</b> (<a class="el" href="classtinyhttp_1_1_vector.html">uint8_t</a> *str, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> len)</td></tr>
 <tr class="separator:a4ece3d63215939d4cfed68eec087c7d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -141,6 +148,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a4f87d59a2c6e395111d7687fab18d43e" id="r_a4f87d59a2c6e395111d7687fab18d43e"><td class="memItemLeft" align="right" valign="top"><a id="a4f87d59a2c6e395111d7687fab18d43e" name="a4f87d59a2c6e395111d7687fab18d43e"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">virtual</a> <a class="el" href="classtinyhttp_1_1_http_reply_header.html">HttpReplyHeader</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>reply</b> ()</td></tr>
 <tr class="separator:a4f87d59a2c6e395111d7687fab18d43e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6ec6debfcf2f78f72521dcfff8a3bfaf" id="r_a6ec6debfcf2f78f72521dcfff8a3bfaf"><td class="memItemLeft" align="right" valign="top"><a id="a6ec6debfcf2f78f72521dcfff8a3bfaf" name="a6ec6debfcf2f78f72521dcfff8a3bfaf"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">virtual</a> <a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><b>send</b> (TinyMethodID method, <a class="el" href="classtinyhttp_1_1_url.html">Url</a> &amp;url, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *mime=<a class="el" href="classtinyhttp_1_1_vector.html">nullptr</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *data=<a class="el" href="classtinyhttp_1_1_vector.html">nullptr</a>, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> len=-1)</td></tr>
+<tr class="memdesc:a6ec6debfcf2f78f72521dcfff8a3bfaf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends a request with any method: e.g. T_PATCH or T_PROPFIND. <br /></td></tr>
+<tr class="separator:a6ec6debfcf2f78f72521dcfff8a3bfaf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5cb88025d9b2a3e6dab626d9d47e5338" id="r_a5cb88025d9b2a3e6dab626d9d47e5338"><td class="memItemLeft" align="right" valign="top"><a id="a5cb88025d9b2a3e6dab626d9d47e5338" name="a5cb88025d9b2a3e6dab626d9d47e5338"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">virtual</a> <a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>setAcceptsEncoding</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">enc</a>)</td></tr>
 <tr class="separator:a5cb88025d9b2a3e6dab626d9d47e5338"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -164,26 +175,39 @@ Public Member Functions</h2></td></tr>
 <a class="el" href="classtinyhttp_1_1_vector.html">virtual</a> <a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>stop</b> ()</td></tr>
 <tr class="separator:abf659b20bdfe0fe41598cb07bf57cb87"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a16d654c01d9b1db86e1bdc75f1e110b3" id="r_a16d654c01d9b1db86e1bdc75f1e110b3"><td class="memItemLeft" align="right" valign="top"><a id="a16d654c01d9b1db86e1bdc75f1e110b3" name="a16d654c01d9b1db86e1bdc75f1e110b3"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_str.html">Str</a>&#160;</td><td class="memItemRight" valign="bottom"><b>hostHeader</b> (<a class="el" href="classtinyhttp_1_1_url.html">Url</a> &amp;url)</td></tr>
+<tr class="memdesc:a16d654c01d9b1db86e1bdc75f1e110b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provides the host with the port: the port is only added if it is not the default of the protocol. <br /></td></tr>
+<tr class="separator:a16d654c01d9b1db86e1bdc75f1e110b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a9134546f6d354668a1db17f43619e91c" id="r_a9134546f6d354668a1db17f43619e91c"><td class="memItemLeft" align="right" valign="top"><a id="a9134546f6d354668a1db17f43619e91c" name="a9134546f6d354668a1db17f43619e91c"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">virtual</a> <a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><b>connect</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">ip</a>, <a class="el" href="classtinyhttp_1_1_vector.html">uint16_t</a> port)</td></tr>
 <tr class="separator:a9134546f6d354668a1db17f43619e91c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a186d277218052085d5439106a09dfc10" id="r_a186d277218052085d5439106a09dfc10"><td class="memItemLeft" align="right" valign="top"><a id="a186d277218052085d5439106a09dfc10" name="a186d277218052085d5439106a09dfc10"></a>
-<a class="el" href="classtinyhttp_1_1_str.html">Str</a>&#160;</td><td class="memItemRight" valign="bottom"><b>hostHeader</b> (<a class="el" href="classtinyhttp_1_1_url.html">Url</a> &amp;url)</td></tr>
-<tr class="separator:a186d277218052085d5439106a09dfc10"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a30031e0395a6ac9189eb9a855e38e6fd" id="r_a30031e0395a6ac9189eb9a855e38e6fd"><td class="memItemLeft" align="right" valign="top"><a id="a30031e0395a6ac9189eb9a855e38e6fd" name="a30031e0395a6ac9189eb9a855e38e6fd"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">virtual</a> <a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><b>process</b> (TinyMethodID <a class="el" href="classtinyhttp_1_1_vector.html">action</a>, <a class="el" href="classtinyhttp_1_1_url.html">Url</a> &amp;url, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *mime, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *data, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> len=-1)</td></tr>
 <tr class="separator:a30031e0395a6ac9189eb9a855e38e6fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a35d36fae4e5b1344fb15b23d8f0207fa" id="r_a35d36fae4e5b1344fb15b23d8f0207fa"><td class="memItemLeft" align="right" valign="top"><a id="a35d36fae4e5b1344fb15b23d8f0207fa" name="a35d36fae4e5b1344fb15b23d8f0207fa"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>str</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">in</a>)</td></tr>
-<tr class="separator:a35d36fae4e5b1344fb15b23d8f0207fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa3148f2c8142e477e28b9807da98eb1a" id="r_aa3148f2c8142e477e28b9807da98eb1a"><td class="memItemLeft" align="right" valign="top"><a id="aa3148f2c8142e477e28b9807da98eb1a" name="aa3148f2c8142e477e28b9807da98eb1a"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><b>readReply</b> (TinyMethodID <a class="el" href="classtinyhttp_1_1_vector.html">action</a>)</td></tr>
+<tr class="separator:aa3148f2c8142e477e28b9807da98eb1a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a21e38cdf1d5c9b60aac4d7c9f81f53ac" id="r_a21e38cdf1d5c9b60aac4d7c9f81f53ac"><td class="memItemLeft" align="right" valign="top"><a id="a21e38cdf1d5c9b60aac4d7c9f81f53ac" name="a21e38cdf1d5c9b60aac4d7c9f81f53ac"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>sendHeader</b> (TinyMethodID <a class="el" href="classtinyhttp_1_1_vector.html">action</a>, <a class="el" href="classtinyhttp_1_1_url.html">Url</a> &amp;url, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *mime, <a class="el" href="classtinyhttp_1_1_vector.html">bool</a> <a class="el" href="classtinyhttp_1_1_vector.html">hasData</a>, <a class="el" href="classtinyhttp_1_1_vector.html">uint32_t</a> size)</td></tr>
+<tr class="separator:a21e38cdf1d5c9b60aac4d7c9f81f53ac"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab8fd786df15bd612c51dd71b0d704a53" id="r_ab8fd786df15bd612c51dd71b0d704a53"><td class="memItemLeft" align="right" valign="top"><a id="ab8fd786df15bd612c51dd71b0d704a53" name="ab8fd786df15bd612c51dd71b0d704a53"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>setFailed</b> ()</td></tr>
+<tr class="separator:ab8fd786df15bd612c51dd71b0d704a53"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-static-methods" name="pro-static-methods"></a>
 Static Protected Member Functions</h2></td></tr>
 <tr class="memitem:ac3aa55d9101ecf8ca59b10cf18c110f4" id="r_ac3aa55d9101ecf8ca59b10cf18c110f4"><td class="memItemLeft" align="right" valign="top"><a id="ac3aa55d9101ecf8ca59b10cf18c110f4" name="ac3aa55d9101ecf8ca59b10cf18c110f4"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>isInterim</b> (<a class="el" href="classtinyhttp_1_1_vector.html">int</a> <a class="el" href="classtinyhttp_1_1_vector.html">status</a>)</td></tr>
+<a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>isInterim</b> (<a class="el" href="classtinyhttp_1_1_vector.html">int</a> status)</td></tr>
 <tr class="separator:ac3aa55d9101ecf8ca59b10cf18c110f4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5de22028f26327bff1ce933f7b1f9f01" id="r_a5de22028f26327bff1ce933f7b1f9f01"><td class="memItemLeft" align="right" valign="top"><a id="a5de22028f26327bff1ce933f7b1f9f01" name="a5de22028f26327bff1ce933f7b1f9f01"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>str</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">in</a>)</td></tr>
+<tr class="separator:a5de22028f26327bff1ce933f7b1f9f01"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -267,6 +291,55 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Provides the header of the next request: e.g. to add an Authorization with put(). The added lines are only used once </p>
+
+</div>
+</div>
+<a id="a2a8ba00682e43aab117e2b3b61d68567" name="a2a8ba00682e43aab117e2b3b61d68567"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a8ba00682e43aab117e2b3b61d68567">&#9670;&#160;</a></span>put()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classtinyhttp_1_1_vector.html">virtual</a> <a class="el" href="classtinyhttp_1_1_vector.html">int</a> tinyhttp::HttpRequest::put </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classtinyhttp_1_1_url.html">Url</a> &amp;&#160;</td>
+          <td class="paramname"><em>url</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *&#160;</td>
+          <td class="paramname"><em>mime</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Stream &amp;&#160;</td>
+          <td class="paramname"><em>in</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classtinyhttp_1_1_vector.html">uint32_t</a>&#160;</td>
+          <td class="paramname"><em>size</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Uploads the indicated number of bytes from the stream: e.g. from a file. Returns 0 if the stream does not provide enough data </p>
 
 </div>
 </div>
