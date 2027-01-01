@@ -31,5 +31,8 @@ foreach(example
                              ${tinypdf_SOURCE_DIR}/src ${arduinojson_SOURCE_DIR}/src)
   # like the Arduino IDE
   target_compile_options(example_${sketch} PRIVATE -include Arduino.h)
+  # arduino_sketch() activates -Werror: optimized builds report an unused result in the
+  # headers of the emulator, which must not stop our build
+  target_compile_options(example_${sketch} PRIVATE -Wno-error=unused-result)
   set_target_properties(example_${sketch} PROPERTIES OUTPUT_NAME ${sketch})
 endforeach()
