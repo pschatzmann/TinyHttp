@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.4.1</span>
+   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.5.0</span>
    </div>
   </td>
  </tr>
@@ -83,7 +83,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="contents">
 <div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#pragma once</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="preprocessor">#include &quot;Server/Url.h&quot;</span></div>
-<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include &quot;Server/HttpRequest.h&quot;</span></div>
+<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include &quot;Client/HttpRequest.h&quot;</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span> </div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="keyword">namespace </span>tinyhttp {</div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
@@ -97,41 +97,49 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>        }</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
 <div class="foldopen" id="foldopen00020" data-start="{" data-end="}">
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="classtinyhttp_1_1_http_tunnel.html#a66037e28488087a07ce4b4d57005beb7">   20</a></span>        Stream *<a class="code hl_function" href="classtinyhttp_1_1_http_tunnel.html#a66037e28488087a07ce4b4d57005beb7">get</a>() {</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>            HttpLogger.log(Info,<span class="stringliteral">&quot;HttpTunnel::get&quot;</span>);</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>            <span class="keywordflow">if</span> (isOk(v_request.get(v_url, v_mime.<a class="code hl_function" href="classtinyhttp_1_1_str_view.html#ae429db498e62aaf57fb515158493e1f4">c_str</a>()))){</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>                <span class="keywordflow">return</span> v_request.client();</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>            }</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>            <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>        }</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="classtinyhttp_1_1_http_tunnel.html#a4b5a02a81c25cbea335ded5010a95777">   20</a></span>        <a class="code hl_function" href="classtinyhttp_1_1_http_tunnel.html#a4b5a02a81c25cbea335ded5010a95777">HttpTunnel</a>(<a class="code hl_class" href="classtinyhttp_1_1_vector.html">Client</a> &amp;client, <span class="keyword">const</span> <span class="keywordtype">char</span>* url, <span class="keyword">const</span> <span class="keywordtype">char</span>* mime=<span class="stringliteral">&quot;text/html&quot;</span>) : <a class="code hl_class" href="classtinyhttp_1_1_http_tunnel.html">HttpTunnel</a>(url, mime) {</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>            v_request.setClient(client);</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>        }</div>
 </div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        <a class="code hl_class" href="classtinyhttp_1_1_http_request.html">HttpRequest</a>&amp; request() {</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>            <span class="keywordflow">return</span> v_request;</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        }</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span> </div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        <span class="keyword">const</span> <span class="keywordtype">char</span> *mime() {</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>            <span class="keywordflow">return</span> v_mime.<a class="code hl_function" href="classtinyhttp_1_1_str_view.html#ae429db498e62aaf57fb515158493e1f4">c_str</a>();</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>        }</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
+<div class="foldopen" id="foldopen00025" data-start="{" data-end="}">
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno"><a class="line" href="classtinyhttp_1_1_http_tunnel.html#a66037e28488087a07ce4b4d57005beb7">   25</a></span>        Stream *<a class="code hl_function" href="classtinyhttp_1_1_http_tunnel.html#a66037e28488087a07ce4b4d57005beb7">get</a>() {</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>            HttpLogger.log(Info,<span class="stringliteral">&quot;HttpTunnel::get&quot;</span>);</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>            <span class="keywordflow">if</span> (isOk(v_request.get(v_url, v_mime.<a class="code hl_function" href="classtinyhttp_1_1_str_view.html#ae429db498e62aaf57fb515158493e1f4">c_str</a>()))){</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>                <span class="keywordflow">return</span> v_request.client();</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>            }</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>            <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        }</div>
+</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span> </div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>        <a class="code hl_class" href="classtinyhttp_1_1_http_request.html">HttpRequest</a>&amp; request() {</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>            <span class="keywordflow">return</span> v_request;</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>        }</div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span> </div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <span class="keyword">protected</span>:</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>        Url v_url;</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        HttpRequest v_request;</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        Str v_mime;</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        <span class="keyword">const</span> <span class="keywordtype">char</span> *mime() {</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>            <span class="keywordflow">return</span> v_mime.<a class="code hl_function" href="classtinyhttp_1_1_str_view.html#ae429db498e62aaf57fb515158493e1f4">c_str</a>();</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        }</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>        <span class="keywordtype">bool</span> isOk(<span class="keywordtype">int</span> code){</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>            <span class="keywordflow">return</span> code&gt;=200 &amp;&amp; code&lt;300;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>        }</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>};</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        Url v_url;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>        HttpRequest v_request;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>        Str v_mime;</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        <span class="keywordtype">bool</span> isOk(<span class="keywordtype">int</span> code){</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>            <span class="keywordflow">return</span> code&gt;=200 &amp;&amp; code&lt;300;</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        }</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>};</div>
 </div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span> </div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>}</div>
-<div class="ttc" id="aclasstinyhttp_1_1_http_request_html"><div class="ttname"><a href="classtinyhttp_1_1_http_request.html">tinyhttp::HttpRequest</a></div><div class="ttdoc">Simple API to process get, put, post, del http requests.</div><div class="ttdef"><b>Definition</b> HttpRequest.h:20</div></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span> </div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>}</div>
+<div class="ttc" id="aclasstinyhttp_1_1_http_request_html"><div class="ttname"><a href="classtinyhttp_1_1_http_request.html">tinyhttp::HttpRequest</a></div><div class="ttdoc">Simple API to process get, put, post, del http requests.</div><div class="ttdef"><b>Definition</b> HttpRequest.h:21</div></div>
 <div class="ttc" id="aclasstinyhttp_1_1_http_tunnel_html"><div class="ttname"><a href="classtinyhttp_1_1_http_tunnel.html">tinyhttp::HttpTunnel</a></div><div class="ttdoc">Forwards a request to a destination URL and provides a pointer to the result stream.</div><div class="ttdef"><b>Definition</b> HttpTunnel.h:11</div></div>
-<div class="ttc" id="aclasstinyhttp_1_1_http_tunnel_html_a66037e28488087a07ce4b4d57005beb7"><div class="ttname"><a href="classtinyhttp_1_1_http_tunnel.html#a66037e28488087a07ce4b4d57005beb7">tinyhttp::HttpTunnel::get</a></div><div class="ttdeci">Stream * get()</div><div class="ttdoc">Executes the get request.</div><div class="ttdef"><b>Definition</b> HttpTunnel.h:20</div></div>
+<div class="ttc" id="aclasstinyhttp_1_1_http_tunnel_html_a4b5a02a81c25cbea335ded5010a95777"><div class="ttname"><a href="classtinyhttp_1_1_http_tunnel.html#a4b5a02a81c25cbea335ded5010a95777">tinyhttp::HttpTunnel::HttpTunnel</a></div><div class="ttdeci">HttpTunnel(Client &amp;client, const char *url, const char *mime=&quot;text/html&quot;)</div><div class="ttdoc">Uses the indicated client for the requests: e.g. an EthernetClient.</div><div class="ttdef"><b>Definition</b> HttpTunnel.h:20</div></div>
+<div class="ttc" id="aclasstinyhttp_1_1_http_tunnel_html_a66037e28488087a07ce4b4d57005beb7"><div class="ttname"><a href="classtinyhttp_1_1_http_tunnel.html#a66037e28488087a07ce4b4d57005beb7">tinyhttp::HttpTunnel::get</a></div><div class="ttdeci">Stream * get()</div><div class="ttdoc">Executes the get request.</div><div class="ttdef"><b>Definition</b> HttpTunnel.h:25</div></div>
 <div class="ttc" id="aclasstinyhttp_1_1_str_view_html_ae429db498e62aaf57fb515158493e1f4"><div class="ttname"><a href="classtinyhttp_1_1_str_view.html#ae429db498e62aaf57fb515158493e1f4">tinyhttp::StrView::c_str</a></div><div class="ttdeci">virtual const char * c_str()</div><div class="ttdoc">provides the string value as const char*</div><div class="ttdef"><b>Definition</b> StrView.h:340</div></div>
+<div class="ttc" id="aclasstinyhttp_1_1_vector_html"><div class="ttname"><a href="classtinyhttp_1_1_vector.html">tinyhttp::Vector</a></div><div class="ttdoc">Vector implementation which provides the most important methods as defined by std::vector....</div><div class="ttdef"><b>Definition</b> Vector.h:22</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

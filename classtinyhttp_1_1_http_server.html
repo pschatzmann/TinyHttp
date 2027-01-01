@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.4.1</span>
+   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.5.0</span>
    </div>
   </td>
  </tr>
@@ -79,7 +79,6 @@ $(function() {
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-static-methods">Static Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
-<a href="#pro-static-attribs">Static Protected Attributes</a> &#124;
 <a href="classtinyhttp_1_1_http_server-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">tinyhttp::HttpServer Class Reference</div></div>
 </div><!--header-->
@@ -104,9 +103,14 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:afa5926804705ffbcf920a8f9a7be8b99" id="r_afa5926804705ffbcf920a8f9a7be8b99"><td class="memItemLeft" align="right" valign="top"><a id="afa5926804705ffbcf920a8f9a7be8b99" name="afa5926804705ffbcf920a8f9a7be8b99"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>HttpServer</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_http_server.html">HttpServer</a> &amp;)=<a class="el" href="classtinyhttp_1_1_vector.html">delete</a></td></tr>
 <tr class="separator:afa5926804705ffbcf920a8f9a7be8b99"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa2a2c6e680a3eb1aa07f5d3adf3e070a" id="r_aa2a2c6e680a3eb1aa07f5d3adf3e070a"><td class="memItemLeft" align="right" valign="top"><a id="aa2a2c6e680a3eb1aa07f5d3adf3e070a" name="aa2a2c6e680a3eb1aa07f5d3adf3e070a"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>HttpServer</b> (<a class="el" href="classtinyhttp_1_1_vector.html">WiFiServer</a> &amp;server_ptr, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> <a class="el" href="classtinyhttp_1_1_vector.html">bufferSize</a>=1024)</td></tr>
-<tr class="separator:aa2a2c6e680a3eb1aa07f5d3adf3e070a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac1b50faadd7b3d5dc0572b7996392b45" id="r_ac1b50faadd7b3d5dc0572b7996392b45"><td class="memItemLeft" align="right" valign="top"><a id="ac1b50faadd7b3d5dc0572b7996392b45" name="ac1b50faadd7b3d5dc0572b7996392b45"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>HttpServer</b> (<a class="el" href="classtinyhttp_1_1_http_server.html">HttpServer</a> &amp;)=<a class="el" href="classtinyhttp_1_1_vector.html">delete</a></td></tr>
+<tr class="separator:ac1b50faadd7b3d5dc0572b7996392b45"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac3845923b2d70877788fa4c21ae57657" id="r_ac3845923b2d70877788fa4c21ae57657"><td class="memTemplParams" colspan="2"><a id="ac3845923b2d70877788fa4c21ae57657" name="ac3845923b2d70877788fa4c21ae57657"></a>
+template&lt;<a class="el" href="classtinyhttp_1_1_vector.html">class</a> <a class="el" href="classtinyhttp_1_1_vector.html">ServerT</a> &gt; </td></tr>
+<tr class="memitem:ac3845923b2d70877788fa4c21ae57657"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><b>HttpServer</b> (<a class="el" href="classtinyhttp_1_1_vector.html">ServerT</a> &amp;server, <a class="el" href="classtinyhttp_1_1_vector.html">int</a> <a class="el" href="classtinyhttp_1_1_vector.html">bufferSize</a>=1024)</td></tr>
+<tr class="memdesc:ac3845923b2d70877788fa4c21ae57657"><td class="mdescLeft">&#160;</td><td class="mdescRight">The server object must be valid as long as the <a class="el" href="classtinyhttp_1_1_http_server.html" title="A Simple Header only implementation of Http Server that allows the registration of callback functions...">HttpServer</a> is used. <br /></td></tr>
+<tr class="separator:ac3845923b2d70877788fa4c21ae57657"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9502b9f2c31bbe6e78ee5dcb6c00c439" id="r_a9502b9f2c31bbe6e78ee5dcb6c00c439"><td class="memItemLeft" align="right" valign="top"><a id="a9502b9f2c31bbe6e78ee5dcb6c00c439" name="a9502b9f2c31bbe6e78ee5dcb6c00c439"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>addExtension</b> (<a class="el" href="classtinyhttp_1_1_extension.html">Extension</a> &amp;out)</td></tr>
 <tr class="memdesc:a9502b9f2c31bbe6e78ee5dcb6c00c439"><td class="mdescLeft">&#160;</td><td class="mdescRight">registers an extension: its handlers are removed when the extension is destroyed <br /></td></tr>
@@ -121,10 +125,14 @@ Public Member Functions</h2></td></tr>
 <a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>begin</b> (<a class="el" href="classtinyhttp_1_1_vector.html">int</a> port, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">ssid</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">password</a>)</td></tr>
 <tr class="memdesc:a3e28b3aa2e0a9a98c5c483d214c9ed94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts the server on the indicated port - calls WiFi.begin(ssid, password);. <br /></td></tr>
 <tr class="separator:a3e28b3aa2e0a9a98c5c483d214c9ed94"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a383e121d7dffb4c8b63f7a485f678195" id="r_a383e121d7dffb4c8b63f7a485f678195"><td class="memItemLeft" align="right" valign="top"><a id="a383e121d7dffb4c8b63f7a485f678195" name="a383e121d7dffb4c8b63f7a485f678195"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">WiFiClient</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>client</b> ()</td></tr>
-<tr class="memdesc:a383e121d7dffb4c8b63f7a485f678195"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provides the current client. <br /></td></tr>
-<tr class="separator:a383e121d7dffb4c8b63f7a485f678195"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac62c807e8315f8f496ffaf4cd0946182" id="r_ac62c807e8315f8f496ffaf4cd0946182"><td class="memItemLeft" align="right" valign="top"><a id="ac62c807e8315f8f496ffaf4cd0946182" name="ac62c807e8315f8f496ffaf4cd0946182"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">Client</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>client</b> ()</td></tr>
+<tr class="memdesc:ac62c807e8315f8f496ffaf4cd0946182"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provides the current client. <br /></td></tr>
+<tr class="separator:ac62c807e8315f8f496ffaf4cd0946182"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0c42afebdbeb9714cf11a363ce4622eb" id="r_a0c42afebdbeb9714cf11a363ce4622eb"><td class="memItemLeft" align="right" valign="top"><a id="a0c42afebdbeb9714cf11a363ce4622eb" name="a0c42afebdbeb9714cf11a363ce4622eb"></a>
+<a class="el" href="classtinyhttp_1_1_http_connection.html">HttpConnection</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>connection</b> ()</td></tr>
+<tr class="memdesc:a0c42afebdbeb9714cf11a363ce4622eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provides the current connection: a copy can be used to send data after the callback has ended. <br /></td></tr>
+<tr class="separator:a0c42afebdbeb9714cf11a363ce4622eb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae8833f63cf45b4461ae31b3f45835fb5" id="r_ae8833f63cf45b4461ae31b3f45835fb5"><td class="memItemLeft" align="right" valign="top"><a id="ae8833f63cf45b4461ae31b3f45835fb5" name="ae8833f63cf45b4461ae31b3f45835fb5"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">long</a>&#160;</td><td class="memItemRight" valign="bottom"><b>contentLength</b> ()</td></tr>
 <tr class="memdesc:ae8833f63cf45b4461ae31b3f45835fb5"><td class="mdescLeft">&#160;</td><td class="mdescRight">provides the length of the data in the request or 0 if it is not defined <br /></td></tr>
@@ -155,7 +163,7 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a7b66f3ae2446ba90a31b4bedc99310ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a43b1773580c00cf847f78753177234bb" id="r_a43b1773580c00cf847f78753177234bb"><td class="memItemLeft" align="right" valign="top"><a id="a43b1773580c00cf847f78753177234bb" name="a43b1773580c00cf847f78753177234bb"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">IPAddress</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>localIP</b> ()</td></tr>
-<tr class="memdesc:a43b1773580c00cf847f78753177234bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provides the local ip address. <br /></td></tr>
+<tr class="memdesc:a43b1773580c00cf847f78753177234bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provides the local ip address: by default this is the address of the WiFi. <br /></td></tr>
 <tr class="separator:a43b1773580c00cf847f78753177234bb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a50bd62d94267038636140056f7f702e6" id="r_a50bd62d94267038636140056f7f702e6"><td class="memItemLeft" align="right" valign="top"><a id="a50bd62d94267038636140056f7f702e6" name="a50bd62d94267038636140056f7f702e6"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>login</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">ssid</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">password</a>)</td></tr>
@@ -240,10 +248,16 @@ Public Member Functions</h2></td></tr>
 <a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>rewrite</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *from, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *to)</td></tr>
 <tr class="memdesc:ad084feacf1d29e1f44de0e018707d829"><td class="mdescLeft">&#160;</td><td class="mdescRight">adds a rewrite rule <br /></td></tr>
 <tr class="separator:ad084feacf1d29e1f44de0e018707d829"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaf65d9358dd0bd02a28eae66f319e9f3" id="r_aaf65d9358dd0bd02a28eae66f319e9f3"><td class="memItemLeft" align="right" valign="top"><a id="aaf65d9358dd0bd02a28eae66f319e9f3" name="aaf65d9358dd0bd02a28eae66f319e9f3"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>setLocalIP</b> (<a class="el" href="classtinyhttp_1_1_vector.html">IPAddress</a> <a class="el" href="classtinyhttp_1_1_vector.html">address</a>)</td></tr>
+<tr class="memdesc:aaf65d9358dd0bd02a28eae66f319e9f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defines the local ip address: this is needed if you do not use WiFi, e.g. setLocalIP(Ethernet.localIP()) <br /></td></tr>
+<tr class="separator:aaf65d9358dd0bd02a28eae66f319e9f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5431738ccc2317313f2355ba1101a343" id="r_a5431738ccc2317313f2355ba1101a343"><td class="memItemLeft" align="right" valign="top"><a id="a5431738ccc2317313f2355ba1101a343" name="a5431738ccc2317313f2355ba1101a343"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>setMaxHeaderLineLength</b> (<a class="el" href="classtinyhttp_1_1_vector.html">int</a> len)</td></tr>
 <tr class="memdesc:a5431738ccc2317313f2355ba1101a343"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defines the maximum length of a header line (incl. the url). The default is MaxHeaderLineLength. <br /></td></tr>
 <tr class="separator:a5431738ccc2317313f2355ba1101a343"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1b76822209f511d81fbd27f9dba296ee" id="r_a1b76822209f511d81fbd27f9dba296ee"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinyhttp_1_1_http_server.html#a1b76822209f511d81fbd27f9dba296ee">setMaxPendingClients</a> (<a class="el" href="classtinyhttp_1_1_vector.html">int</a> count)</td></tr>
+<tr class="separator:a1b76822209f511d81fbd27f9dba296ee"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a224944659e232c8aa12cd9885efe40f4" id="r_a224944659e232c8aa12cd9885efe40f4"><td class="memItemLeft" align="right" valign="top"><a id="a224944659e232c8aa12cd9885efe40f4" name="a224944659e232c8aa12cd9885efe40f4"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>setNoConnectDelay</b> (<a class="el" href="classtinyhttp_1_1_vector.html">int</a> <a class="el" href="classtinyhttp_1_1_vector.html">delay</a>)</td></tr>
 <tr class="separator:a224944659e232c8aa12cd9885efe40f4"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -275,10 +289,10 @@ Protected Member Functions</h2></td></tr>
 <tr class="separator:a6dac4abc0a27fbcf67b2b1fa45f09ddd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abeb95826a84ea16c48556336a06dc26b" id="r_abeb95826a84ea16c48556336a06dc26b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinyhttp_1_1_http_server.html#abeb95826a84ea16c48556336a06dc26b">matchesMime</a> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">handler_mime</a>, <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">request_mime</a>)</td></tr>
 <tr class="separator:abeb95826a84ea16c48556336a06dc26b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9e962650f70fefcd2490c0ce09946258" id="r_a9e962650f70fefcd2490c0ce09946258"><td class="memItemLeft" align="right" valign="top"><a id="a9e962650f70fefcd2490c0ce09946258" name="a9e962650f70fefcd2490c0ce09946258"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>nextClient</b> (<a class="el" href="classtinyhttp_1_1_vector.html">WiFiClient</a> &amp;<a class="el" href="classtinyhttp_1_1_vector.html">result</a>)</td></tr>
-<tr class="memdesc:a9e962650f70fefcd2490c0ce09946258"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provides the first client which has sent some data. <br /></td></tr>
-<tr class="separator:a9e962650f70fefcd2490c0ce09946258"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa82bf9cad4259dc487baa9518d30c5cb" id="r_aa82bf9cad4259dc487baa9518d30c5cb"><td class="memItemLeft" align="right" valign="top"><a id="aa82bf9cad4259dc487baa9518d30c5cb" name="aa82bf9cad4259dc487baa9518d30c5cb"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>nextClient</b> (<a class="el" href="classtinyhttp_1_1_http_connection.html">HttpConnection</a> &amp;<a class="el" href="classtinyhttp_1_1_vector.html">result</a>)</td></tr>
+<tr class="memdesc:aa82bf9cad4259dc487baa9518d30c5cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provides the first client which has sent some data. <br /></td></tr>
+<tr class="separator:aa82bf9cad4259dc487baa9518d30c5cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad147ccd06262d7f07a3ae9f72ce7107a" id="r_ad147ccd06262d7f07a3ae9f72ce7107a"><td class="memItemLeft" align="right" valign="top"><a id="ad147ccd06262d7f07a3ae9f72ce7107a" name="ad147ccd06262d7f07a3ae9f72ce7107a"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>nullstr</b> (<a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">char</a> *<a class="el" href="classtinyhttp_1_1_vector.html">in</a>)</td></tr>
 <tr class="memdesc:ad147ccd06262d7f07a3ae9f72ce7107a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts null to an empty string. <br /></td></tr>
@@ -321,9 +335,9 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a84ddc32798ee2925a84a0fc59188966e" id="r_a84ddc32798ee2925a84a0fc59188966e"><td class="memItemLeft" align="right" valign="top"><a id="a84ddc32798ee2925a84a0fc59188966e" name="a84ddc32798ee2925a84a0fc59188966e"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><b>buffer_size</b> = 0</td></tr>
 <tr class="separator:a84ddc32798ee2925a84a0fc59188966e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aec5287df5b9a10c73fe02f2b428d746c" id="r_aec5287df5b9a10c73fe02f2b428d746c"><td class="memItemLeft" align="right" valign="top"><a id="aec5287df5b9a10c73fe02f2b428d746c" name="aec5287df5b9a10c73fe02f2b428d746c"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">WiFiClient</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>client_ptr</b> = <a class="el" href="classtinyhttp_1_1_vector.html">nullptr</a></td></tr>
-<tr class="separator:aec5287df5b9a10c73fe02f2b428d746c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab41a7ae8f3802ac6fec839a781dc204e" id="r_ab41a7ae8f3802ac6fec839a781dc204e"><td class="memItemLeft" align="right" valign="top"><a id="ab41a7ae8f3802ac6fec839a781dc204e" name="ab41a7ae8f3802ac6fec839a781dc204e"></a>
+<a class="el" href="classtinyhttp_1_1_http_connection.html">HttpConnection</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>connection_ptr</b> = <a class="el" href="classtinyhttp_1_1_vector.html">nullptr</a></td></tr>
+<tr class="separator:ab41a7ae8f3802ac6fec839a781dc204e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af0e4279a40f6f147bb498eea97fd133e" id="r_af0e4279a40f6f147bb498eea97fd133e"><td class="memItemLeft" align="right" valign="top"><a id="af0e4279a40f6f147bb498eea97fd133e" name="af0e4279a40f6f147bb498eea97fd133e"></a>
 <a class="el" href="classtinyhttp_1_1_list.html">List</a>&lt; <a class="el" href="classtinyhttp_1_1_extension.html">Extension</a> * &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>extension_collection</b></td></tr>
 <tr class="separator:af0e4279a40f6f147bb498eea97fd133e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -333,12 +347,21 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a304e386f9fba6dfb0037daaad11f4ecc" id="r_a304e386f9fba6dfb0037daaad11f4ecc"><td class="memItemLeft" align="right" valign="top"><a id="a304e386f9fba6dfb0037daaad11f4ecc" name="a304e386f9fba6dfb0037daaad11f4ecc"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>is_active</b> = <a class="el" href="classtinyhttp_1_1_vector.html">false</a></td></tr>
 <tr class="separator:a304e386f9fba6dfb0037daaad11f4ecc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a945e81cb695dedc8744b29dade096e6f" id="r_a945e81cb695dedc8744b29dade096e6f"><td class="memItemLeft" align="right" valign="top"><a id="a945e81cb695dedc8744b29dade096e6f" name="a945e81cb695dedc8744b29dade096e6f"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><b>is_local_ip_defined</b> = <a class="el" href="classtinyhttp_1_1_vector.html">false</a></td></tr>
+<tr class="separator:a945e81cb695dedc8744b29dade096e6f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5485cc46fa26eb36f197afdfbdc1b890" id="r_a5485cc46fa26eb36f197afdfbdc1b890"><td class="memItemLeft" align="right" valign="top"><a id="a5485cc46fa26eb36f197afdfbdc1b890" name="a5485cc46fa26eb36f197afdfbdc1b890"></a>
 <a class="el" href="classtinyhttp_1_1_str.html">Str</a>&#160;</td><td class="memItemRight" valign="bottom"><b>local_host</b></td></tr>
 <tr class="separator:a5485cc46fa26eb36f197afdfbdc1b890"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a61247053fa13964d3bb6f92267be788b" id="r_a61247053fa13964d3bb6f92267be788b"><td class="memItemLeft" align="right" valign="top"><a id="a61247053fa13964d3bb6f92267be788b" name="a61247053fa13964d3bb6f92267be788b"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">IPAddress</a>&#160;</td><td class="memItemRight" valign="bottom"><b>local_ip</b></td></tr>
+<tr class="separator:a61247053fa13964d3bb6f92267be788b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4414cdc839f02f75f2cdc6cde120ef47" id="r_a4414cdc839f02f75f2cdc6cde120ef47"><td class="memItemLeft" align="right" valign="top"><a id="a4414cdc839f02f75f2cdc6cde120ef47" name="a4414cdc839f02f75f2cdc6cde120ef47"></a>
 <a class="el" href="classtinyhttp_1_1_http_lock.html">HttpLock</a>&#160;</td><td class="memItemRight" valign="bottom"><b>lock</b></td></tr>
 <tr class="separator:a4414cdc839f02f75f2cdc6cde120ef47"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6c765eda6c664d60217a3b18266fdc17" id="r_a6c765eda6c664d60217a3b18266fdc17"><td class="memItemLeft" align="right" valign="top"><a id="a6c765eda6c664d60217a3b18266fdc17" name="a6c765eda6c664d60217a3b18266fdc17"></a>
+<a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><b>max_pending_clients</b> = 5</td></tr>
+<tr class="separator:a6c765eda6c664d60217a3b18266fdc17"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aad775b08344a515b48c05a5b445cc1b0" id="r_aad775b08344a515b48c05a5b445cc1b0"><td class="memItemLeft" align="right" valign="top"><a id="aad775b08344a515b48c05a5b445cc1b0" name="aad775b08344a515b48c05a5b445cc1b0"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><b>no_connect_dela</b> = 20</td></tr>
 <tr class="separator:aad775b08344a515b48c05a5b445cc1b0"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -363,21 +386,16 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a6c8d9ed3a30a687e193bb64d7214a79f" id="r_a6c8d9ed3a30a687e193bb64d7214a79f"><td class="memItemLeft" align="right" valign="top"><a id="a6c8d9ed3a30a687e193bb64d7214a79f" name="a6c8d9ed3a30a687e193bb64d7214a79f"></a>
 <a class="el" href="classtinyhttp_1_1_list.html">List</a>&lt; <a class="el" href="classtinyhttp_1_1_http_request_rewrite.html">HttpRequestRewrite</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>rewrite_collection</b></td></tr>
 <tr class="separator:a6c8d9ed3a30a687e193bb64d7214a79f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5adcd96e13d7cc37cdbf8783f1a52a90" id="r_a5adcd96e13d7cc37cdbf8783f1a52a90"><td class="memItemLeft" align="right" valign="top"><a id="a5adcd96e13d7cc37cdbf8783f1a52a90" name="a5adcd96e13d7cc37cdbf8783f1a52a90"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">WiFiServer</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>server_ptr</b> = <a class="el" href="classtinyhttp_1_1_vector.html">nullptr</a></td></tr>
-<tr class="separator:a5adcd96e13d7cc37cdbf8783f1a52a90"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a65ea3ce23da627480aae60806cfa501d" id="r_a65ea3ce23da627480aae60806cfa501d"><td class="memItemLeft" align="right" valign="top"><a id="a65ea3ce23da627480aae60806cfa501d" name="a65ea3ce23da627480aae60806cfa501d"></a>
+<a class="el" href="classtinyhttp_1_1_http_network_server.html">HttpNetworkServer</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>server_ptr</b> = <a class="el" href="classtinyhttp_1_1_vector.html">nullptr</a></td></tr>
+<tr class="separator:a65ea3ce23da627480aae60806cfa501d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a72f20c7a9c49fd20077d3c57dfb42f81" id="r_a72f20c7a9c49fd20077d3c57dfb42f81"><td class="memItemLeft" align="right" valign="top"><a id="a72f20c7a9c49fd20077d3c57dfb42f81" name="a72f20c7a9c49fd20077d3c57dfb42f81"></a>
 <a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><b>timeout</b> = 1000</td></tr>
 <tr class="separator:a72f20c7a9c49fd20077d3c57dfb42f81"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-static-attribs" name="pro-static-attribs"></a>
-Static Protected Attributes</h2></td></tr>
-<tr class="memitem:a3febbf223c16d82bbd4c8cdb38ae14a9" id="r_a3febbf223c16d82bbd4c8cdb38ae14a9"><td class="memItemLeft" align="right" valign="top"><a id="a3febbf223c16d82bbd4c8cdb38ae14a9" name="a3febbf223c16d82bbd4c8cdb38ae14a9"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">static</a> <a class="el" href="classtinyhttp_1_1_vector.html">const</a> <a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><b>MaxPendingClients</b> = 5</td></tr>
-<tr class="separator:a3febbf223c16d82bbd4c8cdb38ae14a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A Simple Header only implementation of Http Server that allows the registration of callback functions. This is based on the Arduino Server class. </p>
+<p>You can use the server object of any network library: e.g. a WiFiServer or an EthernetServer. If its <a class="el" href="classtinyhttp_1_1_http_server.html#a3e28b3aa2e0a9a98c5c483d214c9ed94" title="Starts the server on the indicated port - calls WiFi.begin(ssid, password);.">begin()</a> method does not support a port, you need to define it in the constructor of the server object. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
 <a id="aa1f45b4e3eec52076a4f167e23777de2" name="aa1f45b4e3eec52076a4f167e23777de2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa1f45b4e3eec52076a4f167e23777de2">&#9670;&#160;</a></span>addHandler()</h2>
@@ -544,6 +562,33 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>write reply - copies the indicated number of bytes from the input stream. If the size is negative we send all available data without Content-Length </p>
+
+</div>
+</div>
+<a id="a1b76822209f511d81fbd27f9dba296ee" name="a1b76822209f511d81fbd27f9dba296ee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b76822209f511d81fbd27f9dba296ee">&#9670;&#160;</a></span>setMaxPendingClients()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classtinyhttp_1_1_vector.html">void</a> tinyhttp::HttpServer::setMaxPendingClients </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classtinyhttp_1_1_vector.html">int</a>&#160;</td>
+          <td class="paramname"><em>count</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Defines the maximum number of connected clients which have not sent their request yet: the default is 5. Use a lower value if your network hardware supports only a few connections: e.g. 4 for the W5100 </p>
 
 </div>
 </div>

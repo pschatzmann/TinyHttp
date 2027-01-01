@@ -1,9 +1,9 @@
 var searchData=
 [
-  ['tests_0',['Desktop Build and Tests',['../index.html#autotoc_md6',1,'']]],
-  ['ticker_1',['ticker',['../classtinyhttp_1_1_ticker.html',1,'tinyhttp::Ticker'],['../classtinyhttp_1_1_ticker.html#a208f208fd80124b5bce186bb92f0eb17',1,'tinyhttp::Ticker::Ticker()']]],
-  ['tickerentry_2',['TickerEntry',['../structtinyhttp_1_1_ticker_entry.html',1,'tinyhttp']]],
-  ['tinyhttp_20media_20server_3',['TinyHttp (Media) Server',['../index.html',1,'']]],
+  ['ticker_0',['ticker',['../classtinyhttp_1_1_ticker.html',1,'tinyhttp::Ticker'],['../classtinyhttp_1_1_ticker.html#a208f208fd80124b5bce186bb92f0eb17',1,'tinyhttp::Ticker::Ticker()']]],
+  ['tickerentry_1',['TickerEntry',['../structtinyhttp_1_1_ticker_entry.html',1,'tinyhttp']]],
+  ['tinyhttp_20media_20server_2',['TinyHttp (Media) Server',['../index.html',1,'']]],
+  ['tinyhttp_3a_3anetwork_3',['network',['../namespacetinyhttp_1_1network.html',1,'tinyhttp']]],
   ['tobinary_4',['toBinary',['../classtinyhttp_1_1_str_view.html#a938f6009e0ff6599d6158d5123d33d87',1,'tinyhttp::StrView']]],
   ['todouble_5',['toDouble',['../classtinyhttp_1_1_str_view.html#a5ec9c26e9ca076e7c64726dbb548b2b7',1,'tinyhttp::StrView']]],
   ['tofloat_6',['toFloat',['../classtinyhttp_1_1_str_view.html#aa160aeaa7d73829c52335b3f3178bf16',1,'tinyhttp::StrView']]],

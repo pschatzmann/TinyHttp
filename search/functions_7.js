@@ -4,5 +4,8 @@ var searchData=
   ['hasparentdir_1',['hasParentDir',['../classtinyhttp_1_1_extension_s_d_base.html#a9083d3a5b1bcfd63717cd5c1db5cccbc',1,'tinyhttp::ExtensionSDBase']]],
   ['hexvalue_2',['hexValue',['../classtinyhttp_1_1_str_view.html#a7335290fe794830806bcef384988b19e',1,'tinyhttp::StrView']]],
   ['httpchunkreader_3',['httpchunkreader',['../classtinyhttp_1_1_http_chunk_reader.html#a9568f9de19f81a47a933819af365c33d',1,'tinyhttp::HttpChunkReader::HttpChunkReader()'],['../classtinyhttp_1_1_http_chunk_reader.html#acbfc3feca63efea9f2dd4e5832be816d',1,'tinyhttp::HttpChunkReader::HttpChunkReader(HttpReplyHeader &amp;header)']]],
-  ['httpparameters_4',['HttpParameters',['../classtinyhttp_1_1_http_parameters.html#aad3e97e6799540df8c5c22254d830116',1,'tinyhttp::HttpParameters']]]
+  ['httpconnection_4',['httpconnection',['../classtinyhttp_1_1_http_connection.html#a9c8e991d00582bffe20ca0055b03a858',1,'tinyhttp::HttpConnection::HttpConnection()=default'],['../classtinyhttp_1_1_http_connection.html#a00e8d03b225653ed1f9b7f9efb489995',1,'tinyhttp::HttpConnection::HttpConnection(const C &amp;client)']]],
+  ['httpparameters_5',['HttpParameters',['../classtinyhttp_1_1_http_parameters.html#aad3e97e6799540df8c5c22254d830116',1,'tinyhttp::HttpParameters']]],
+  ['httpserver_6',['HttpServer',['../classtinyhttp_1_1_http_server.html#ac3845923b2d70877788fa4c21ae57657',1,'tinyhttp::HttpServer']]],
+  ['httptunnel_7',['HttpTunnel',['../classtinyhttp_1_1_http_tunnel.html#a4b5a02a81c25cbea335ded5010a95777',1,'tinyhttp::HttpTunnel']]]
 ];

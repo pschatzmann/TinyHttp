@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.4.1</span>
+   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.5.0</span>
    </div>
   </td>
  </tr>
@@ -86,7 +86,7 @@ $(function() {
 <p>Simple API to process get, put, post, del http requests.  
  <a href="classtinyhttp_1_1_http_request.html#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="_http_request_8h_source.html">HttpRequest.h</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="_client_2_http_request_8h_source.html">HttpRequest.h</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -201,17 +201,17 @@ Protected Attributes</h2></td></tr>
 <a class="el" href="classtinyhttp_1_1_http_chunk_reader.html">HttpChunkReader</a>&#160;</td><td class="memItemRight" valign="bottom"><b>chunk_reader</b> {reply_header}</td></tr>
 <tr class="separator:a8c55e19a9f0232d7a22e116236449443"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5947ca33d21eaf0b2b50f1e26e41c6e2" id="r_a5947ca33d21eaf0b2b50f1e26e41c6e2"><td class="memItemLeft" align="right" valign="top"><a id="a5947ca33d21eaf0b2b50f1e26e41c6e2" name="a5947ca33d21eaf0b2b50f1e26e41c6e2"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">Client</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>client_ptr</b></td></tr>
+<a class="el" href="classtinyhttp_1_1_vector.html">Client</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>client_ptr</b> = <a class="el" href="classtinyhttp_1_1_vector.html">nullptr</a></td></tr>
 <tr class="separator:a5947ca33d21eaf0b2b50f1e26e41c6e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6588be67fb681008a3a3f9bc1732cc3e" id="r_a6588be67fb681008a3a3f9bc1732cc3e"><td class="memItemLeft" align="right" valign="top"><a id="a6588be67fb681008a3a3f9bc1732cc3e" name="a6588be67fb681008a3a3f9bc1732cc3e"></a>
 <a class="el" href="classtinyhttp_1_1_str.html">Str</a>&#160;</td><td class="memItemRight" valign="bottom"><b>connection</b> {CON_CLOSE}</td></tr>
 <tr class="separator:a6588be67fb681008a3a3f9bc1732cc3e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1cb2a646990d4393cbd98f7375154afc" id="r_a1cb2a646990d4393cbd98f7375154afc"><td class="memItemLeft" align="right" valign="top"><a id="a1cb2a646990d4393cbd98f7375154afc" name="a1cb2a646990d4393cbd98f7375154afc"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">WiFiClientSecure</a>&#160;</td><td class="memItemRight" valign="bottom"><b>default_client</b></td></tr>
-<tr class="separator:a1cb2a646990d4393cbd98f7375154afc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a879b76207682860fd13b5de50523c3ee" id="r_a879b76207682860fd13b5de50523c3ee"><td class="memItemLeft" align="right" valign="top"><a id="a879b76207682860fd13b5de50523c3ee" name="a879b76207682860fd13b5de50523c3ee"></a>
-<a class="el" href="classtinyhttp_1_1_vector.html">WiFiClient</a>&#160;</td><td class="memItemRight" valign="bottom"><b>default_client_http</b></td></tr>
-<tr class="separator:a879b76207682860fd13b5de50523c3ee"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1bcb2010996342a715fdd860d9a40cb0" id="r_a1bcb2010996342a715fdd860d9a40cb0"><td class="memItemLeft" align="right" valign="top"><a id="a1bcb2010996342a715fdd860d9a40cb0" name="a1bcb2010996342a715fdd860d9a40cb0"></a>
+<a class="el" href="classtinyhttp_1_1_http_connection.html">HttpConnection</a>&#160;</td><td class="memItemRight" valign="bottom"><b>default_client</b></td></tr>
+<tr class="separator:a1bcb2010996342a715fdd860d9a40cb0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af36c191f617faf35f2876a3e5604e0d6" id="r_af36c191f617faf35f2876a3e5604e0d6"><td class="memItemLeft" align="right" valign="top"><a id="af36c191f617faf35f2876a3e5604e0d6" name="af36c191f617faf35f2876a3e5604e0d6"></a>
+<a class="el" href="classtinyhttp_1_1_http_connection.html">HttpConnection</a>&#160;</td><td class="memItemRight" valign="bottom"><b>default_client_http</b></td></tr>
+<tr class="separator:af36c191f617faf35f2876a3e5604e0d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a12ce56593fee7830d18b036ebf567a9c" id="r_a12ce56593fee7830d18b036ebf567a9c"><td class="memItemLeft" align="right" valign="top"><a id="a12ce56593fee7830d18b036ebf567a9c" name="a12ce56593fee7830d18b036ebf567a9c"></a>
 <a class="el" href="classtinyhttp_1_1_str.html">Str</a>&#160;</td><td class="memItemRight" valign="bottom"><b>host_header</b></td></tr>
 <tr class="separator:a12ce56593fee7830d18b036ebf567a9c"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -240,9 +240,9 @@ Protected Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Simple API to process get, put, post, del http requests. </p>
 <p>The functionality is based on the Arduino Client class.</p>
-<p>Please note that the default client does not check the certificate of a https server. If you need this, provide your own client: e.g. a WiFiClientSecure for which you have called setCACert(). </p>
+<p>On the platforms with WiFi you can use the default client: otherwise you need to provide one, e.g. an EthernetClient. Please note that the default client does not check the certificate of a https server. If you need this, provide your own client: e.g. a WiFiClientSecure for which you have called setCACert(). </p>
 </div><hr/>The documentation for this class was generated from the following file:<ul>
-<li>src/Server/<a class="el" href="_http_request_8h_source.html">HttpRequest.h</a></li>
+<li>src/Client/<a class="el" href="_client_2_http_request_8h_source.html">HttpRequest.h</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

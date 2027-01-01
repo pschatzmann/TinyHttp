@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.4.1</span>
+   <div id="projectname">tinyhttp<span id="projectnumber">&#160;0.5.0</span>
    </div>
   </td>
  </tr>
@@ -94,124 +94,21 @@ $(function() {
 <li>tunnel to URL</li>
 </ul>
 <p>I also added a small http client implementation by re-using the same functionality which was needed for the Server.</p>
-<p>Please note that the default client of <code>HttpRequest</code> does not check the certificate of a https server. If you need this, provide your own client: e.g. a <code>WiFiClientSecure</code> for which you have called <code>setCACert()</code>.</p>
-<p>This is a header only library, which can be included in multiple files of your project.</p>
+<p>This is a header only library, which works with WiFi and Ethernet.</p>
 <h1><a class="anchor" id="autotoc_md1"></a>
-Example: Basic Server</h1>
-<p>A simple demo that shows how to use the basic server functionality w/o extensions.</p>
-<div class="fragment"><div class="line">#include &quot;HttpServer.h&quot;</div>
-<div class="line"> </div>
-<div class="line">// setup server with initial dump address</div>
-<div class="line">WiFiServer wifi;</div>
-<div class="line">HttpServer server(wifi);</div>
-<div class="line">Url indexUrl(&quot;/index.html&quot;);</div>
-<div class="line"> </div>
-<div class="line">void setup() {</div>
-<div class="line">    Serial.begin(115200);</div>
-<div class="line">    HttpLogger.begin(Serial,Info);</div>
-<div class="line"> </div>
-<div class="line">    const char*htmlHallo = </div>
-<div class="line">        &quot;&lt;!DOCTYPE html&gt;&quot;</div>
-<div class="line">        &quot;&lt;html&gt;&quot;</div>
-<div class="line">        &quot;&lt;body style=&#39;background-color:black; color:white&#39;&gt;&quot;</div>
-<div class="line">        &quot;&lt;h1&gt;Arduino Http Server&lt;/h1&gt;&quot;</div>
-<div class="line">        &quot;&lt;p&gt;Hallo world...&lt;/p&gt;&quot;</div>
-<div class="line">        &quot;&lt;/body&gt;&quot;</div>
-<div class="line">        &quot;&lt;/html&gt;&quot;;</div>
-<div class="line"> </div>
-<div class="line">    auto countLambda = [](HttpServer *server, const char*requestPath, HttpRequestHandlerLine *hl) { </div>
-<div class="line">        char buffer[2048];</div>
-<div class="line">        StrView str(buffer, 2048);</div>
-<div class="line">        str += &quot;&lt;!DOCTYPE html&gt;&quot;;</div>
-<div class="line">        str += &quot;&lt;html&gt;&quot;;</div>
-<div class="line">        str += &quot;&lt;body style=&#39;background-color:black; color:white&#39;&gt;&quot;;</div>
-<div class="line">        str += &quot;&lt;h1&gt;Counting Callback Example &lt;/h1&gt; &quot;;</div>
-<div class="line">        </div>
-<div class="line">        for (int j=0;j&lt;100;j++){</div>
-<div class="line">          str+= &quot;test &quot;;</div>
-<div class="line">          str += j;</div>
-<div class="line">          str += &quot;&lt;br&gt;&quot;;</div>
-<div class="line">        }</div>
-<div class="line">        str += &quot;&lt;/body&gt;&lt;/html&gt;&quot;;</div>
-<div class="line">        </div>
-<div class="line">        server-&gt;reply(&quot;text/html&quot;, str.c_str(), 200, SUCCESS);</div>
-<div class="line">    };</div>
-<div class="line"> </div>
-<div class="line">    server.rewrite(&quot;/&quot;,&quot;/hallo.html&quot;);</div>
-<div class="line">    server.rewrite(&quot;/index.html&quot;,&quot;/hallo.html&quot;);</div>
-<div class="line"> </div>
-<div class="line">    server.on(&quot;/hallo.html&quot;,T_GET,&quot;text/html&quot;,htmlHallo);</div>
-<div class="line">    server.on(&quot;/count&quot;, T_GET, countLambda);</div>
-<div class="line">    server.on(&quot;/moved&quot;, T_GET, indexUrl);</div>
-<div class="line"> </div>
-<div class="line">    server.begin(80, &quot;SSID&quot;, &quot;password&quot;);</div>
-<div class="line">    </div>
-<div class="line">}</div>
-<div class="line"> </div>
-<div class="line">void loop(){</div>
-<div class="line">    server.doLoop();</div>
-<div class="line">}</div>
-</div><!-- fragment --> <h1><a class="anchor" id="autotoc_md2"></a>
-Logging</h1>
-<p>The application has a built in logger. You can set the log level (Debug, Info, Warning, Error) with</p>
-<div class="fragment"><div class="line">HttpLogger.begin(Serial, tinyhttp::Info);</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md3"></a>
-Extensions</h1>
-<p>In order to be able to support an unlimited number of more complex scenarios, I have designed the concept of <b>flexible "Extensions"</b> and to proof the usefulness I have implemented the support for the following extensions:</p>
-<ul>
-<li>Publishing of Output from an Arduino Stream</li>
-<li>Music Streaming to multiple clients</li>
-<li>Serving web pages from SD</li>
-</ul>
-<h2><a class="anchor" id="autotoc_md4"></a>
-Example - Logging with Http</h2>
-<p>You can "write log messages" to an Arduino stream and look at the result from multiple browser windows:</p>
-<div class="fragment"><div class="line">#include &quot;HttpServer.h&quot;</div>
-<div class="line"> </div>
-<div class="line">// setup server </div>
-<div class="line">WiFiServer wifi;</div>
-<div class="line">HttpServer server(wifi);</div>
-<div class="line">ExtensionLoggingStream stream(&quot;/log&quot; );</div>
-<div class="line">Ticker ticker;</div>
-<div class="line"> </div>
-<div class="line"> </div>
-<div class="line">void setup() {</div>
-<div class="line">    Serial.begin(115200);</div>
-<div class="line">    HttpLogger.begin(Serial,Info);</div>
-<div class="line"> </div>
-<div class="line">    ticker.schedule(1000,&amp;printMsg);</div>
-<div class="line">    server.addExtension(stream);</div>
-<div class="line">    server.begin(80,&quot;SSID&quot;, &quot;password&quot; );</div>
-<div class="line">    </div>
-<div class="line">}</div>
-<div class="line"> </div>
-<div class="line">void printMsg(void*){</div>
-<div class="line">    static int count;</div>
-<div class="line">    char str[20];</div>
-<div class="line">    sprintf(str,&quot;counter: %d&quot;,count++);</div>
-<div class="line">    stream.println(str); // log to server</div>
-<div class="line">    Serial.println(str); // log to Serial</div>
-<div class="line">}</div>
-<div class="line"> </div>
-<div class="line">void loop(){</div>
-<div class="line">    server.doLoop();</div>
-<div class="line">    ticker.doLoop();</div>
-<div class="line">}</div>
-</div><!-- fragment --><p>Further extension examples can be found in the <a href="https://github.com/pschatzmann/TinyHttp/tree/main/examples">examples directory</a>!</p>
-<h1><a class="anchor" id="autotoc_md5"></a>
 Documentation</h1>
 <ul>
-<li>Here is the <a href="https://pschatzmann.github.io/TinyHttp/annotated.html">Class Documentation</a>.</li>
-<li>Please also check out the <a href="https://github.com/pschatzmann/TinyHttp/wiki">Information in the Wiki</a> and <a href="https://www.pschatzmann.ch/home/tag/tinyhttp/">my TinyHttp Blogs</a></li>
+<li><a href="https://github.com/pschatzmann/TinyHttp/wiki/Server">Server</a>: basic example, network start and logging</li>
+<li><a href="https://github.com/pschatzmann/TinyHttp/wiki/Client">Client</a>: execute http requests</li>
+<li><a href="https://github.com/pschatzmann/TinyHttp/wiki/Extensions">Extensions</a>: streaming, logging, music and files from SD</li>
+<li><a href="https://github.com/pschatzmann/TinyHttp/wiki/Network-Libraries">Network Libraries</a>: supported boards, WiFi and Ethernet</li>
+<li><a href="https://github.com/pschatzmann/TinyHttp/wiki/Forms-and-Webservices">Forms and Webservices</a></li>
+<li><a href="https://github.com/pschatzmann/TinyHttp/wiki/Desktop-Build-and-Tests">Desktop Build and Tests</a></li>
+<li><a href="https://github.com/pschatzmann/TinyHttp/tree/main/examples">Examples</a></li>
+<li><a href="https://pschatzmann.github.io/TinyHttp/annotated.html">Class Documentation</a></li>
+<li><a href="https://www.pschatzmann.ch/home/tag/tinyhttp/">Blog Posts</a></li>
 </ul>
-<h1><a class="anchor" id="autotoc_md6"></a>
-Desktop Build and Tests</h1>
-<p>You can build the examples and execute the tests on the desktop with the help of the <a href="https://github.com/pschatzmann/Arduino-Emulator">Arduino Emulator</a>:</p>
-<div class="fragment"><div class="line">cmake -S . -B build</div>
-<div class="line">cmake --build build -j4</div>
-<div class="line">ctest --test-dir build -j4 --output-on-failure</div>
-</div><!-- fragment --><p>The example servers are using the port 8080: e.g. start <code>build/examples/serverPDF</code> and open <a href="http://localhost:8080">http://localhost:8080</a></p>
-<h1><a class="anchor" id="autotoc_md7"></a>
+<h1><a class="anchor" id="autotoc_md2"></a>
 Installation in Arduino</h1>
 <p>You can download the library as zip and call include Library -&gt; zip library. Or you can git clone this project into the Arduino libraries folder e.g. with</p>
 <div class="fragment"><div class="line">cd  ~/Documents/Arduino/libraries</div>
