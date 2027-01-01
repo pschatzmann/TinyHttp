@@ -10,12 +10,10 @@ namespace tinyhttp {
  */
 class HttpRequestRewrite {
     public:
-        HttpRequestRewrite(const char *from, const char* to ){
-            this->from = StrView(from);
-            this->to = StrView(to);
-        }
-        StrView from;
-        StrView to;
+        HttpRequestRewrite() = default;
+        HttpRequestRewrite(const char *from, const char* to ) : from(from), to(to) {}
+        Str from;
+        Str to;
 
 };
 

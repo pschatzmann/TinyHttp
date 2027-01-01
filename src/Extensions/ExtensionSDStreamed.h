@@ -1,98 +1,100 @@
 #pragma once
 
+#include "Extensions/ExtensionSDBase.h"
 #include "Server/HttpServer.h"
 #include "Server/HttpStreamCopy.h"
 #include "Utils/MimeResolver.h"
-#include <SPI.h>
-#include <SD.h>
 
 namespace tinyhttp {
-
-// forward declaration
-class ExtensionSDStreamed;
-// global reference to ExtensionSDStreamed
-ExtensionSDStreamed *selfExtensionSDStreamed=nullptr;
 
 /**
  * @brief Extension which serves the files which are available on the SD card
  * The content is returned in chunks via the processing loop
  */
-class ExtensionSDStreamed : public Extension {
+class ExtensionSDStreamed : public ExtensionSDBase {
     public:    
-        ExtensionSDStreamed(const char* path="/*", int cspin=-1){
-        HttpLogger.log(Info,"ExtensionSDStreamed %s", path);
-        selfExtensionSDStreamed = this;
-        this->path = path;
-        this->sd_cs = cspin;
-       }
+        ExtensionSDStreamed(const char* path="/*", int cspin=-1) : ExtensionSDBase(cspin), path(path) {
+            HttpLogger.log(Info,"ExtensionSDStreamed %s", path);
+        }
+
+        ExtensionSDStreamed(const ExtensionSDStreamed&) = delete;
+        ExtensionSDStreamed& operator=(const ExtensionSDStreamed&) = delete;
+
+        ~ExtensionSDStreamed() {
+            for (auto i = output.begin(); i != output.end(); ++i) {
+                delete *i;
+            }
+        }
 
         virtual void open(HttpServer *server) {
             setupSD();
             // define the file handler
             auto lambda = [](HttpServer *server_ptr, const char*requestPath, HttpRequestHandlerLine *hl) { 
-                selfExtensionSDStreamed->getData(server_ptr, requestPath, hl);
+                static_cast<ExtensionSDStreamed*>(hl->context[0])->getData(server_ptr, requestPath, hl);
             };
 
             // register default SD File handler
-            server->on(path, T_GET, lambda);
+            context[0] = this;
+            server->on(path.c_str(), T_GET, lambda, context, 1);
         }
 
         // remove closed output from further processing
         void cleanup() {
-            for (auto i = output.begin(); i != output.end(); ++i) {
-                HttpStreamCopy *out = (*i);
-                if (!out->isOpen()){ 
-                    output.erase(i);
+            for (int j = (int)output.size()-1; j>=0; j--) {
+                OpenFile *out = output[j];
+                if (!out->copy->isOpen()){ 
+                    output.erase(output.begin()+j);
                     delete out;
                 }
             }        
         }
 
     protected:
-        List<HttpStreamCopy*> output;
-        const char* path;
-        int sd_cs;
-        bool is_open = false;
+        /**
+         * @brief File which is sent to a client: it must be available as long as we copy the data
+         */
+        struct OpenFile {
+            File file;
+            HttpStreamCopy *copy = nullptr;
+            ~OpenFile() {
+                delete copy;
+                file.close();
+            }
+        };
+        List<OpenFile*> output;
+        Str path;
+        void* context[1] = {nullptr};
 
         // process chunk for each open request
         virtual void doLoop() override {
             for (auto i = output.begin(); i != output.end(); ++i) {
-                HttpStreamCopy *out = (*i);
-                if (out->isOpen()){ 
-                    out->doLoop();
+                HttpStreamCopy *copy = (*i)->copy;
+                if (copy->isOpen()){ 
+                    copy->doLoop();
                 }
             }  
             cleanup();      
         }
 
-        void setupSD() {
-            if (!is_open) {
-                if (sd_cs==-1){
-                    SD.begin();
-                } else {
-                    SD.begin(sd_cs);
-                }
-                is_open = true;
-            }
-        }
-
         // Callback logic implementation
         void getData(HttpServer *server_ptr, const char*requestPath, HttpRequestHandlerLine *hl) { 
-            Url url(server_ptr->requestHeader().urlPath());
-            const char* path = url.path();
-            HttpLogger.log(Info,"getData %s", path);
-            if (SD.exists(path)){
+            // rewrites are already considered in the request path
+            HttpLogger.log(Info,"getData %s", requestPath);
+            OpenFile *out = new OpenFile();
+            Str file_name;
+            if (openFile(requestPath, file_name, out->file)){
                 // provide reply header
                 MimeResolver resolver;
-                const char* mime = resolver.getMime(path);
-                server_ptr->replyChunked(mime, 200);
+                server_ptr->replyChunked(resolver.getMime(file_name.c_str()), 200);
 
                 // setup incremental reply chunks
-                File file = SD.open(path);
-                HttpStreamCopy *out = new HttpStreamCopy(file, server_ptr->client());
+                out->copy = new HttpStreamCopy(out->file, server_ptr->client());
                 output.push_back(out);
-
-            } 
+            } else {
+                delete out;
+                HttpLogger.log(Error, "ExtensionSDStreamed - file %s does not exist", requestPath);
+                server_ptr->replyNotFound();
+            }
         }
 
 };

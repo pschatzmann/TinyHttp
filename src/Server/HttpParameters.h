@@ -1,10 +1,10 @@
 #pragma once
 #include "Basic/Str.h"
+#include "Basic/List.h"
 #include "Basic/Vector.h"
 #include "Server/HttpLogger.h"
+#include "Server/HttpStreamUtils.h"
 #include "Stream.h"
-#include <ctype.h>
-#include <stdlib.h>
 #include <string.h>
 
 namespace tinyhttp {
@@ -14,10 +14,13 @@ namespace tinyhttp {
  *
  */
 class HttpParameters {
+  /**
+   * @brief Key and value of a parameter
+   */
   struct HttpParameterEntry {
     HttpParameterEntry() = default;
-    Str key = nullptr;
-    Str value = nullptr;
+    Str key;
+    Str value;
     void clear() {
       key.clear();
       value.clear();
@@ -26,151 +29,110 @@ class HttpParameters {
 
 public:
   /// Default Constructor
-  HttpParameters(const int maxLen = 256) { max_len = maxLen; };
+  HttpParameters(const int maxLen = 256) { max_len = maxLen < 2 ? 2 : maxLen; }
 
-  /// Destructor
-  ~HttpParameters() { clear(); }
-
-  /// Parses the parameters in the client stream
-  void parse(Stream &in) {
-    char buffer[max_len];
-    while (in.available() > 0) {
-      memset(buffer, 0, max_len);
-      in.readBytesUntil('&', buffer, max_len);
-      StrView str(buffer);
-      HttpLogger.log(Info, "parameter: %s", buffer);
-      urldecode2(buffer, buffer);
-      HttpLogger.log(Info, "parameter decoded: %s", buffer);
-      int pos = str.indexOf("=");
-      if (pos > 0) {
-        buffer[pos] = 0; // delimit key
-        const char *key = buffer;
-        const char *value = buffer + pos + 1;
-        HttpLogger.log(Debug, "key: %s", key);
-        HttpLogger.log(Debug, "value: %s", value);
-        HttpParameterEntry *entry = getParameter(key);
-        if (entry != nullptr) {
-          entry->value = value;
-        } else {
-          entry = new HttpParameterEntry();
-          entry->key = key;
-          entry->value = value;
-          parameters.push_back(entry);
-        }
+  /// Parses the parameters in the client stream. The end of the data is only detected after a
+  /// timeout if you do not provide the length: see HttpServer::contentLength()
+  void parse(Stream &in, long len = -1) {
+    Vector<char> buffer{0};
+    buffer.resize(max_len);
+    char *key, *value;
+    while (readParameter(in, buffer.data(), len, key, value)) {
+      if (key == nullptr) continue;
+      HttpParameterEntry *entry = getParameter(key);
+      if (entry == nullptr) {
+        parameters.push_back(HttpParameterEntry());
+        entry = &parameters.back();
+        entry->key = key;
       }
+      entry->value = value;
     }
   }
 
   /// Parses the parameters in the client stream and provides the result via a
   /// callback method
-  void parse(Stream &in, void (*callback)(const char *key, const char *value)) {
-    char buffer[max_len];
-    while (in.available() > 0) {
-      memset(buffer, 0, max_len);
-      in.readBytesUntil('&', buffer, max_len);
-      StrView str(buffer);
-      HttpLogger.log(Info, "parameter: %s", buffer);
-      urldecode2(buffer, buffer);
-      HttpLogger.log(Info, "parameter decoded: %s", buffer);
-      int pos = str.indexOf("=");
-      if (pos > 0) {
-        buffer[pos] = 0; // delimit key
-        const char *key = buffer;
-        const char *value = buffer + pos + 1;
-        callback(key, value);
-      }
+  void parse(Stream &in, void (*callback)(const char *key, const char *value), long len = -1) {
+    Vector<char> buffer{0};
+    buffer.resize(max_len);
+    char *key, *value;
+    while (readParameter(in, buffer.data(), len, key, value)) {
+      if (key != nullptr) callback(key, value);
     }
   }
 
   /// Checks if the parameter exists
-  bool hasKey(const char *key) {
-    for (auto &entry : parameters) {
-      if (entry->key.equals(key)) {
-        return true;
-      }
-    }
-    return false;
-  }
+  bool hasKey(const char *key) { return getParameter(key) != nullptr; }
 
-  /// Returns a HttpParameterEntry for a parameter id
+  /// Returns a HttpParameterEntry for a parameter id: null if it does not exist
   HttpParameterEntry *getParameter(const char *key) {
-    for (auto &entry : parameters) {
-      if (entry->key.equals(key)) {
-        return entry;
-      }
+    for (auto it = parameters.begin(); it != parameters.end(); ++it) {
+      if ((*it).key.equals(key)) return &(*it);
     }
     return nullptr;
   }
 
   /// Returns the value for a parameter id as string
   const char *getValue(const char *key) {
-    for (auto &entry : parameters) {
-      if (entry->key.equals(key)) {
-        return entry->value.c_str();
-      }
-    }
-    return nullptr;
+    HttpParameterEntry *entry = getParameter(key);
+    return entry == nullptr ? nullptr : entry->value.c_str();
   }
 
   /// Returns the value for a parameter id as float
   float getFloat(const char *key) {
-    for (auto &entry : parameters) {
-      if (entry->key.equals(key)) {
-        return entry->value.toFloat();
-      }
-    }
-    return 0;
+    HttpParameterEntry *entry = getParameter(key);
+    return entry == nullptr ? 0 : entry->value.toFloat();
   }
 
   /// Returns the value for a parameter id as int
   int getInt(const char *key) {
-    for (auto &entry : parameters) {
-      if (entry->key.equals(key)) {
-        return entry->value.toInt();
-      }
-    }
-    return 0;
+    HttpParameterEntry *entry = getParameter(key);
+    return entry == nullptr ? 0 : entry->value.toInt();
   }
 
   /// Clears all values
-  void clear() {
-    for (auto entry : parameters) {
-      delete entry;
-    }
-    parameters.clear();
-  }
+  void clear() { parameters.clear(); }
 
 protected:
-  Vector<HttpParameterEntry *> parameters;
+  List<HttpParameterEntry> parameters;
   int max_len;
 
-  void urldecode2(char *dst, const char *src) {
-    char a, b;
-    while (*src) {
-      if ((*src == '%') && ((a = src[1]) && (b = src[2])) &&
-          (isxdigit(a) && isxdigit(b))) {
-        if (a >= 'a')
-          a -= 'a' - 'A';
-        if (a >= 'A')
-          a -= ('A' - 10);
-        else
-          a -= '0';
-        if (b >= 'a')
-          b -= 'a' - 'A';
-        if (b >= 'A')
-          b -= ('A' - 10);
-        else
-          b -= '0';
-        *dst++ = 16 * a + b;
-        src += 3;
-      } else if (*src == '+') {
-        *dst++ = ' ';
-        src++;
-      } else {
-        *dst++ = *src++;
+  /// Reads the next parameter: returns false at the end of the data. The key is null if the
+  /// parameter is not valid. Parameters which are longer than the buffer are cut off.
+  bool readParameter(Stream &in, char *buffer, long &open, char *&key, char *&value) {
+    int pos = 0;
+    bool has_data = false;
+    key = nullptr;
+    value = nullptr;
+    while (open != 0) {
+      if (in.available() <= 0) {
+        if (open < 0 || !waitForData(in, HttpIOTimeout)) {
+          open = 0;
+          break;
+        }
       }
+      int c = in.read();
+      if (c < 0) continue;
+      has_data = true;
+      if (open > 0) open--;
+      if (c == '&') break;
+      if (pos < max_len - 1) buffer[pos++] = c;
     }
-    *dst++ = '\0';
+    if (!has_data) return false;
+    buffer[pos] = 0;
+    HttpLogger.log(Info, "parameter: %s", buffer);
+
+    // split before decoding, because the key and value can contain encoded characters
+    char *delimiter = strchr(buffer, '=');
+    if (delimiter != nullptr && delimiter != buffer) {
+      *delimiter = 0;
+      key = buffer;
+      value = delimiter + 1;
+      StrView::urlDecode(key, key, true);
+      StrView::urlDecode(value, value, true);
+      HttpLogger.log(Debug, "key: %s", key);
+      HttpLogger.log(Debug, "value: %s", value);
+    }
+    return true;
   }
 };
 

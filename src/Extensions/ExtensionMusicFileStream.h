@@ -1,135 +1,132 @@
 #pragma once
 
-#include <SPI.h>
-#include <SD.h>
-#include "Extensions/Extension.h"
+#include "Extensions/ExtensionSDBase.h"
 #include "Server/HttpServer.h"
 #include "Extensions/ExtensionStreamBasic.h"
 #include "Server/HttpStreamedMultiOutput.h"
+#include "Basic/Vector.h"
 
 namespace tinyhttp {
 
 /**
- * @brief Extension which supports the Streaming of music files from a SD drive. 
+ * @brief Extension which supports the Streaming of music files from a SD drive. The files of the directory
+ * are played in an endless loop. Sub directories and hidden files are ignored.
  * 
  */
-class ExtensionMusicFileStream : public Extension {
+class ExtensionMusicFileStream : public ExtensionSDBase {
     public:
-        ExtensionMusicFileStream(const char*url="/music", const char* startDir="/", const char* mime="audio/mpeg", const char* extension="mp3", int bufferSize=512, int cspin=-1, int delay=10){
+        ExtensionMusicFileStream(const char*url="/music", const char* startDir="/", const char* mime="audio/mpeg", const char* extension="mp3", int bufferSize=512, int cspin=-1, int delay=10)
+        : ExtensionSDBase(cspin), out(mime), streaming(url, out, T_GET), file_extension(extension), start_dir(startDir) {
             HttpLogger.log(Info,"ExtensionMusicFileStream %s", url);
-            this->url = url;
-            this->file_extension = extension;
-            this->start_dir = startDir;
-            this->buffer_size = bufferSize;
-            this->buffer = new uint8_t[bufferSize];
-            HttpStreamedMultiOutput *out = new HttpStreamedMultiOutput(mime, nullptr, nullptr, 0);
-            this->streaming = new ExtensionStreamBasic(url,  *out, T_GET);
-            this->sd_cs = cspin;
+            this->buffer.resize(bufferSize);
             this->delay_ms = delay;
-
         }
+
+        ExtensionMusicFileStream(const ExtensionMusicFileStream&) = delete;
+        ExtensionMusicFileStream& operator=(const ExtensionMusicFileStream&) = delete;
 
         ~ExtensionMusicFileStream(){
             HttpLogger.log(Info,"~ExtensionMusicFileStream");
-            delete[] buffer;
-            delete this->streaming;
         }
 
         virtual void open(HttpServer *server) {
             HttpLogger.log(Info,"ExtensionMusicFileStream %s", "open");
             setupSD();
             // setup handler
-            streaming->open(server);
-            // setup first music file
-            directory = SD.open(start_dir);
+            streaming.open(server);
             // find first music file - so that we are already ready to stream when a request arives
             getMusicFile();
         }
 
+        /// Defines the time in ms after which we search again if no music file was found
+        void setRetryDelay(unsigned long ms) {
+            retry_ms = ms;
+        }
+
     protected:
-        ExtensionStreamBasic *streaming;
-        const char *file_extension;
-        const char *start_dir;
-        const char *url;
+        HttpStreamedMultiOutput out;
+        ExtensionStreamBasic streaming;
+        Str file_extension;
+        Str start_dir;
         File directory;
         File current_file;
-        File empty;
-        uint8_t* buffer;
-        int buffer_size;
-        int loop_limit = 10;
-        int loop_count;
-        int sd_cs;
+        Vector<uint8_t> buffer{0};
         int delay_ms;
-        bool is_open = false;
+        bool is_not_found = false;
+        unsigned long not_found_time = 0;
+        unsigned long retry_ms = 10000;
 
         // incremental pushing of the next buffer size to the open clients using chunked HttpStreamedMultiOutput
         virtual void doLoop()override{
             // we actually just need to do something if we have open clients
-            if (streaming->isOpen()){
-                File file = getMusicFile();
+            if (streaming.isOpen()){
+                File &file = getMusicFile();
                 if (file) {
                     // we just write the current data from the file to all open streams            
-                    int len = file.read(buffer,buffer_size);
-                    streaming->write(buffer, len);
+                    int len = file.read(buffer.data(), buffer.size());
+                    if (len>0) {
+                        streaming.write(buffer.data(), len);
+                    } else {
+                        // end of file or read error: continue with the next file
+                        file.close();
+                    }
                     delay(delay_ms);
                 }
             }
         }
 
-        void setupSD() {
-            if (!is_open) {
-                if (sd_cs==-1){
-                    SD.begin();
-                } else {
-                    SD.begin(sd_cs);
-                }
-                is_open = true;
-            }
+        // provides the next entry of the directory
+        virtual File openNextFile() {
+            // the card might have been missing
+            if (!directory) directory = SD.open(start_dir.c_str());
+            return directory.openNextFile();
+        }
+
+        // restarts with the first entry of the directory
+        virtual void rewindDirectory() {
+            if (directory) directory.rewindDirectory();
         }
 
         // provides the current file if it is not finished yet otherwise we move to the 
-        // next music file or restart at the start directory when we reach the end
+        // next music file or restart at the start directory when we reach the end. The file is
+        // not open if there is no music file.
         File &getMusicFile() {
-            HttpLogger.log(Debug,"ExtensionMusicFileStream::getMusicFile %s",file_extension);
-            if (current_file.available()>0){
-                loop_count = 0;
-                //HttpLogger.log(Debug,"ExtensionMusicFileStream::getMusicFile", current_file.name());
-                return current_file;
+            if (current_file){
+                if (current_file.available()>0) return current_file;
+                current_file.close();
             }
-            current_file.close();
-            int nextFileCount = 0;
-            while(true){
-                // prevent an endless loop
-                if (loop_count > loop_limit){
-                    return empty;
-                }
+            // do not search all the time
+            if (is_not_found && millis()-not_found_time < retry_ms) return current_file;
 
-                // check file extension
-                current_file = directory.openNextFile();
-                HttpLogger.log(Info,"processing", current_file.name());
-                if (current_file){
-                    StrView name_str = StrView(current_file.name());
-                    if (name_str.endsWith(file_extension) && !name_str.contains("/.")){
+            // check the rest of the directory and then all files from the beginning
+            for (int pass=0; pass<2; pass++){
+                while (true){
+                    current_file = openNextFile();
+                    if (!current_file) break;
+                    if (isMusicFile(current_file)){
                         HttpLogger.log(Info,"ExtensionMusicFileStream::getMusicFile %s", current_file.name());
-                        loop_count = 0;
-                        nextFileCount = 0;
-                        break;
-                    } 
-                    HttpLogger.log(Warning,"ExtensionMusicFileStream::getMusicFile %s - not relevant", current_file.name());
-                } else {
-                    nextFileCount++;
+                        is_not_found = false;
+                        return current_file;
+                    }
+                    HttpLogger.log(Debug,"ExtensionMusicFileStream::getMusicFile %s - not relevant", current_file.name());
+                    current_file.close();
                 }
+                rewindDirectory();
+            }
 
-                // we restart when we did not find any vaild file in the last 20 entrie
-                if (nextFileCount>20){
-                    HttpLogger.log(Warning,"ExtensionMusicFileStream::getMusicFile %s", "restart");
-                    // no file -> restart from the beginning
-                    directory.rewindDirectory();
-                    loop_count++;
-                }
-            }    
-
+            HttpLogger.log(Warning,"ExtensionMusicFileStream: no %s file found in %s", file_extension.c_str(), start_dir.c_str());
+            is_not_found = true;
+            not_found_time = millis();
             return current_file;
+        }
+
+        bool isMusicFile(File &file) {
+            if (file.isDirectory()) return false;
+            // dependent on the platform the name contains the path
+            const char* name = file.name();
+            const char* slash = strrchr(name, '/');
+            if (slash!=nullptr) name = slash+1;
+            return name[0]!='.' && StrView(name).endsWithIgnoreCase(file_extension.c_str());
         }
 
 };

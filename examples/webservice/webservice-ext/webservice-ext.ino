@@ -11,6 +11,11 @@
 #include "HttpServer.h"
 #include "ArduinoJson.h"
 
+// The desktop build uses a different port, because 80 is reserved
+#ifndef HTTP_PORT
+#define HTTP_PORT 80
+#endif
+
 // json parameters
 float volumeControl = 1.0;
 int16_t clipThreashold = 4990;
@@ -66,7 +71,7 @@ void setup(void) {
     server.rewrite("/","/service");
     server.on("/service",T_GET, getJson);
     server.on("/service",T_POST, postJson);
-    server.begin(80, ssid, password);
+    server.begin(HTTP_PORT, ssid, password);
 
 }
 

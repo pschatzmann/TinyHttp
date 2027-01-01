@@ -1,6 +1,7 @@
 # TinyHttp (Media) Server
 
 [![Arduino Library](https://img.shields.io/badge/Arduino-Library-blue.svg)](https://www.arduino.cc/reference/en/libraries/)
+[![CMake](https://img.shields.io/badge/CMake-Supported-blue.svg)](https://github.com/pschatzmann/TinyHttp/blob/main/CMakeLists.txt)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
 There is a good choice of different Http Server implementations for Arduino. Somehow however I was always fighting with some restrictions: E.g the server was crashing because it was running out of memory.
@@ -26,6 +27,10 @@ The basic HttpServer class just provides the functionality to
 - tunnel to URL
 
 I also added a small http client implementation by re-using the same functionality which was needed for the Server.
+
+Please note that the default client of `HttpRequest` does not check the certificate of a https server. If you need this, provide your own client: e.g. a `WiFiClientSecure` for which you have called `setCACert()`.
+
+This is a header only library, which can be included in multiple files of your project.
 
 ## Example: Basic Server
 
@@ -54,7 +59,7 @@ void setup() {
 
     auto countLambda = [](HttpServer *server, const char*requestPath, HttpRequestHandlerLine *hl) { 
         char buffer[2048];
-        Str str(buffer, 2048);
+        StrView str(buffer, 2048);
         str += "<!DOCTYPE html>";
         str += "<html>";
         str += "<body style='background-color:black; color:white'>";
@@ -148,6 +153,19 @@ Further extension examples can be found in the [examples directory](https://gith
 
 - Here is the [Class Documentation](https://pschatzmann.github.io/TinyHttp/html/annotated.html). 
 - Please also check out the [Information in the Wiki](https://github.com/pschatzmann/TinyHttp/wiki) and [my TinyHttp Blogs](https://www.pschatzmann.ch/home/tag/tinyhttp/)
+
+
+## Desktop Build and Tests
+
+You can build the examples and execute the tests on the desktop with the help of the [Arduino Emulator](https://github.com/pschatzmann/Arduino-Emulator):
+
+```
+cmake -S . -B build
+cmake --build build -j4
+ctest --test-dir build -j4 --output-on-failure
+```
+
+The example servers are using the port 8080: e.g. start `build/examples/serverPDF` and open http://localhost:8080
 
 
 ## Installation in Arduino

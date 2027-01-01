@@ -20,6 +20,9 @@ void setup() {
 
     // start the dump 
     WebCopy webCopy(client, false);
+    webCopy.setTargetPath("/dump/home");   // default is the root directory
+    webCopy.setStackFile("/dump/open.txt"); // default is /stack.txt
+    webCopy.setMaxNameLength(0);            // no limit: the default of 8 is for 8.3 names
     webCopy.start("https://www.pschatzmann.ch/home");
 }
 

@@ -12,11 +12,18 @@
 #include "HttpServer.h"
 #include "HttpExtensions.h"
 
+// The desktop build uses a different port, because 80 is reserved
+#ifndef HTTP_PORT
+#define HTTP_PORT 80
+#endif
+
 const char* ssid = "SSID";
 const char* password = "PASSWORD";
 WiFiServer wifi;
 HttpServer server(wifi);
+#ifdef ESP32
 ExtensionESPTask task;  // calls server.doLoop(); in an ESP32 task
+#endif
 
 void setup() {
     Serial.begin(115200);
@@ -38,10 +45,16 @@ void setup() {
     server.on("/hallo.html",T_GET,"text/html",htmlHallo);
 
     // start server with task
+#ifdef ESP32
     server.addExtension(task);
-    server.begin(80, ssid, password);
+#endif
+    server.begin(HTTP_PORT, ssid, password);
     
 }
 
 void loop(){
+#ifndef ESP32
+    // tasks are only supported by the ESP32
+    server.doLoop();
+#endif
 }

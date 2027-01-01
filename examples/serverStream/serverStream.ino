@@ -12,6 +12,11 @@
 #include "HttpServer.h"
 #include "HttpExtensions.h"
 
+// The desktop build uses a different port, because 80 is reserved
+#ifndef HTTP_PORT
+#define HTTP_PORT 80
+#endif
+
 // setup server 
 const char* ssid = "SSID";
 const char* password = "PASSWORD";
@@ -23,17 +28,18 @@ const char* mime = "text/html";
 ExtensionStream stream("/",T_GET, mime, htmlHeader, htmlEnd );
 Ticker ticker;
 
+void printMsg(void*);
+
 
 void setup() {
     Serial.begin(115200);
     HttpLogger.begin(Serial,Info);
 
     server.addExtension(stream);
-    server.begin(80, ssid, password);
+    server.begin(HTTP_PORT, ssid, password);
 
     // generate test messages
     ticker.schedule(1000,&printMsg);
-
 }
 
 void printMsg(void*){

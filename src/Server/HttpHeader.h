@@ -1,8 +1,10 @@
 #pragma once
 
-#include "Platform/AltClient.h"
+#include "WiFi.h"
+#include "Client.h"
 #include "Basic/Str.h"
 #include "Basic/List.h"
+#include "Basic/Vector.h"
 #include "Server/Url.h"
 #include "Server/HttpLogger.h" 
 #include "Server/HttpLineReader.h" 
@@ -10,30 +12,36 @@
 namespace tinyhttp {
 
 // Class Configuration
-const int MaxHeaderLineLength = 200;
+// Default for the maximum length of a received line (incl. the terminating 0): longer lines are cut
+// off. The memory is only allocated for headers which are read: see HttpHeader::setMaxLineLength()
+const int MaxHeaderLineLength = 1024;
+// The header lines are provided by the other side: so we need to limit the used memory
+const int MaxHeaderLines = 50;
 
 // Define relevant header content
-const char* CONTENT_TYPE = "Content-Type";
-const char* CONTENT_LENGTH = "Content-Length";
-const char* CONNECTION = "Connection";
-const char* CON_CLOSE = "close";
-const char* CON_KEEP_ALIVE = "keep-alive";
-const char* TRANSFER_ENCODING = "Transfer-Encoding";
-const char* CHUNKED = "chunked";
-const char* ACCEPT = "Accept";
-const char* ACCEPT_ALL = "*/*";
-const char* SUCCESS = "Success";
-const char* USER_AGENT = "User-Agent";
-const char* DEFAULT_AGENT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
-const char* HOST_C = "Host";
-const char* ACCEPT_ENCODING = "Accept-Encoding";
-const char* IDENTITY = "identity";
-const char* LOCATION = "Location";
+static const char* const CONTENT_TYPE = "Content-Type";
+static const char* const CONTENT_LENGTH = "Content-Length";
+static const char* const CONNECTION = "Connection";
+static const char* const CON_CLOSE = "close";
+static const char* const CON_KEEP_ALIVE = "keep-alive";
+static const char* const TRANSFER_ENCODING = "Transfer-Encoding";
+static const char* const CHUNKED = "chunked";
+static const char* const ACCEPT = "Accept";
+static const char* const ACCEPT_ALL = "*/*";
+static const char* const SUCCESS = "Success";
+static const char* const USER_AGENT = "User-Agent";
+static const char* const DEFAULT_AGENT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+static const char* const HOST_C = "Host";
+static const char* const ACCEPT_ENCODING = "Accept-Encoding";
+static const char* const IDENTITY = "identity";
+static const char* const LOCATION = "Location";
 
 
-// Http methods
+/**
+ * @brief Http methods
+ */
 enum TinyMethodID {T_UNDEFINED, T_GET, T_HEAD, T_POST, T_PUT, T_DELETE, T_TRACE, T_OPTIONS, T_CONNECT, T_PATCH};
-const char* methods[] = {"?","GET","HEAD","POST","PUT","DELETE","TRACE","OPTIONS","CONNECT","PATCH",nullptr};
+static const char* const methods[] = {"?","GET","HEAD","POST","PUT","DELETE","TRACE","OPTIONS","CONNECT","PATCH",nullptr};
 
 /**
  * @brief A individual key - value header line 
@@ -42,7 +50,7 @@ const char* methods[] = {"?","GET","HEAD","POST","PUT","DELETE","TRACE","OPTIONS
 struct HttpHeaderLine {
     Str key;
     Str value;
-    bool active;
+    bool active = false;
 };
 
 /**
@@ -61,9 +69,8 @@ class HttpHeader {
             url_path = "/";
             status_msg = "";
         }
-        ~HttpHeader(){
+        virtual ~HttpHeader(){
             HttpLogger.log(Debug,"~HttpHeader");
-            clear(false);
         }
 
         /// clears the data - usually we do not delete but we just set the active flag
@@ -71,99 +78,96 @@ class HttpHeader {
             is_written = false;
             is_chunked = false;
             url_path = "/";
-            for (auto it = lines.begin() ; it != lines.end(); ++it){
-                if (it!=nullptr){
-                    if (activeFlag){
-                        (*it)->active = false;
-                    } else {
-                        delete *it;
-                    }
+            if (activeFlag){
+                for (auto it = lines.begin() ; it != lines.end(); ++it){
+                    (*it).active = false;
                 }
-            }
-            if (!activeFlag){
+            } else {
                 lines.clear();
             }
             return *this;
         }
 
         HttpHeader& put(const char* key, const char* value){
-            if (value!=nullptr){
-                HttpHeaderLine *hl = headerLine(key);
-                if (hl==nullptr){
-                    HttpLogger.log(Error,"HttpHeader::put - did not add HttpHeaderLine for %s", key);
-                    return *this;
-                }
-
-                // log entry
-                HttpLogger.log(Debug,"HttpHeader::put '%s' : %s", key, value);
-                hl->value = value;
-                hl->active = true;
-
-                if (StrView(key) == TRANSFER_ENCODING &&  StrView(value) == CHUNKED){
-                    HttpLogger.log(Info,"HttpHeader::put -> is_chunked!!!");
-                    this->is_chunked = true;
-                }
+            if (value!=nullptr && key!=nullptr){
+                setLine(key, strlen(key), value, strlen(value));
             } else {
-                HttpLogger.log(Info,"HttpHeader::put - value ignored because it is null for %s", key);
+                HttpLogger.log(Info,"HttpHeader::put - ignored because the %s is null", key==nullptr ? "key" : "value");
             }
             return *this;
         }
 
         /// adds a new line to the header - e.g. for content size
         HttpHeader& put(const char* key, int value){
-            HttpLogger.log(Debug,"HttpHeader::put %s %d", key, value);
-            HttpHeaderLine *hl = headerLine(key);
-
-            if (value>1000){
-                HttpLogger.log(Warning,"value is > %d for %s",value, key);
-            }
-
-            // add value
-            hl->value = value;
-            hl->active = true;
-            HttpLogger.log(Info,key, hl->value.c_str());
-            return *this;
+            char number[12];
+            snprintf(number, sizeof(number), "%d", value);
+            return put(key, (const char*)number);
         }
 
         /// adds a  received new line to the header
         HttpHeader& put(const char* line){
-            HttpLogger.log(Debug,"HttpHeader::put -> %s", (const char*) line);
-            StrView keyStr(line);
-            int pos = keyStr.indexOf(":");
-            char *key = (char*)line;
-            key[pos] = 0;
-
-            // usually there is a leading space - but unfurtunately not always
-            const char *value = line+pos+1;
-            if (value[0]==' '){
-                value = line+pos+2;
+            HttpLogger.log(Debug,"HttpHeader::put -> %s", line==nullptr ? "" : line);
+            const char* colon = line==nullptr ? nullptr : strchr(line, ':');
+            if (colon==nullptr){
+                HttpLogger.log(Warning,"HttpHeader::put - invalid line ignored: %s", line==nullptr ? "" : line);
+                return *this;
             }
-            return put((const char*)key, value);
+            // white space around the key and value is not relevant
+            const char* key_end = colon;
+            while (isBlank(*line)) line++;
+            while (key_end>line && isBlank(key_end[-1])) key_end--;
+            const char* value = colon+1;
+            while (isBlank(*value)) value++;
+            const char* value_end = value+strlen(value);
+            while (value_end>value && isBlank(value_end[-1])) value_end--;
+            if (key_end<=line){
+                HttpLogger.log(Warning,"HttpHeader::put - line without key ignored");
+                return *this;
+            }
+            setLine(line, key_end-line, value, value_end-value);
+            return *this;
         }
 
         // determines a header value with the key
         const char* get(const char* key){
             for (auto it = lines.begin() ; it != lines.end(); ++it){
-                HttpHeaderLine *line = *it;
-                line->key.trim();
-                if (line->key.equalsIgnoreCase(key)){
-                    const char* result = line->value.c_str();
-                    return line->active ? result : nullptr;
+                HttpHeaderLine &line = *it;
+                if (line.key.equalsIgnoreCase(key)){
+                    return line.active ? line.value.c_str() : nullptr;
                 }
             }
             return nullptr;
         }
 
-        // reads a single header line 
-        void readLine(Client &in, char* str, int len){
-            reader.readlnInternal(in, (uint8_t*) str, len, false);
+        // reads a single header line: returns 0 if there was no data
+        int readLine(Client &in, char* str, int len){
+            int result = reader.readlnInternal(in, (uint8_t*) str, len, false);
             HttpLogger.log(Info,"HttpHeader::readLine -> %s",str);
+            return result;
         }
 
-        // writes a lingle header line
-        void writeHeaderLine(Client &out,HttpHeaderLine *header ){
+        /// Defines the maximum time in ms to wait for the first line in read()
+        void setTimeout(unsigned long timeout){
+            read_timeout = timeout;
+        }
+
+        /// Defines the maximum length of a received line (incl. the terminating 0): longer lines are cut off
+        void setMaxLineLength(int len){
+            max_line_length = len<2 ? 2 : len;
+            // the memory is allocated when it is needed
+            line_buffer.clear();
+            line_buffer.shrink_to_fit();
+        }
+
+        /// Returns true if the first line (with the url of the request) was longer than the maximum length
+        bool isFirstLineCutOff(){
+            return is_first_line_cut_off;
+        }
+
+        // adds a single header line to the output
+        void writeHeaderLine(Str &out,HttpHeaderLine *header ){
             if (header==nullptr){
-                HttpLogger.log(Info,"HttpHeader::writeHeaderLine", "the value must not be null");
+                HttpLogger.log(Info,"HttpHeader::writeHeaderLine: the value must not be null");
                 return;
             }
             if (!header->active){
@@ -175,18 +179,11 @@ class HttpHeader {
                 return;
             }
 
-            char msg[200];
-            StrView msg_str(msg,200);
-            msg_str = header->key.c_str();
-            msg_str += ": ";
-            msg_str += header->value.c_str();
-            msg_str += CRLF;
-            out.print(msg);
-
-            // remove crlf from log
-            int len = strnlen(msg,200);
-            msg[len-2] = 0;
-            HttpLogger.log(Info,"writeHeaderLine -> %s", msg);
+            out += header->key.c_str();
+            out += ": ";
+            out += header->value.c_str();
+            out += CRLF;
+            HttpLogger.log(Info,"writeHeaderLine -> %s: %s", header->key.c_str(), header->value.c_str());
 
             // marke as processed
             header->active = false;
@@ -227,40 +224,40 @@ class HttpHeader {
             HttpLogger.log(Info,"HttpHeader::read");
             // remove all existing value
             clear();
-
-            char line[MaxHeaderLineLength];   
-            if (in.connected()){
-                if (in.available()==0) {
-                    HttpLogger.log(Warning, "Waiting for data...");
-                    while(in.available()==0){
-                        delay(500);
-                    }
+            status_code = 0;
+            method_id = T_UNDEFINED;
+            is_first_line_cut_off = false;
+            char* line = lineBuffer();
+            // wait for the first line
+            unsigned long start = millis();
+            while (in.available()<=0){
+                if (!in.connected() || millis()-start >= read_timeout){
+                    HttpLogger.log(Warning, "HttpHeader::read - no data");
+                    return;
                 }
-                readLine(in, line, MaxHeaderLineLength);
-                parse1stLine(line);
-                while (in.available()){
-                    readLine(in, line, MaxHeaderLineLength);
-                    StrView lineStr(line);
-                    if (lineStr.isEmpty()||lineStr.isNewLine()){
-                        break;
-                    }
-                    if (isValidStatus() || isRedirectStatus()){
-                        lineStr.ltrim();
-                        put(line); 
-                    }  
-                }
+                delay(1);
+            }
+            readLine(in, line, max_line_length);
+            is_first_line_cut_off = reader.isCutOff();
+            parse1stLine(line);
+            // the header ends with an empty line
+            while (readLine(in, line, max_line_length)>0 && line[0]!=0){
+                put(line); 
             }
         }
 
         // writes the full header to the indicated HttpStreamedMultiOutput stream
         void write(Client &out){
             HttpLogger.log(Info,"HttpHeader::write");
-            write1stLine(out);
+            // we use a single write, because this might lead to a separate network packet
+            Str header(256);
+            write1stLine(header);
             for (auto it = lines.begin() ; it != lines.end(); ++it){
-                writeHeaderLine(out, *it);
+                writeHeaderLine(header, &(*it));
             }
-            // print empty line
-            crlf(out);
+            // end with empty line
+            header += CRLF;
+            writeAll(out, (const uint8_t*)header.c_str(), header.length());
             out.flush();
             is_written = true;
         }
@@ -284,63 +281,91 @@ class HttpHeader {
         bool is_written = false;
         bool is_chunked = false;
         bool create_new_lines = true;
-        TinyMethodID method_id;
+        TinyMethodID method_id = T_UNDEFINED;
+        unsigned long read_timeout = HttpIOTimeout;
         // we store the values on the heap. this is acceptable because we just have one instance for the
         // requests and one for the replys: which needs about 2*100 bytes 
         Str protocol_str = Str(10);
         Str url_path = Str(70);
         Str status_msg = Str(20);
-        List<HttpHeaderLine*> lines;
+        List<HttpHeaderLine> lines;
         HttpLineReader reader;
+        int max_line_length = MaxHeaderLineLength;
+        Vector<char> line_buffer{0};
+        bool is_first_line_cut_off = false;
         const char* CRLF = "\r\n";
 
-        // the headers need to delimited with CR LF
-        void crlf(Client &out) {
-            out.print(CRLF);
-            HttpLogger.log(Info," -> %s", "<CR LF>");
+        static bool isBlank(char c){
+            return c==' ' || c=='\t';
+        }
 
+        // provides the memory for a received line: it is only allocated once
+        char* lineBuffer(){
+            if (line_buffer.size()!=max_line_length) line_buffer.resize(max_line_length);
+            return line_buffer.data();
+        }
+
+        static bool isSameKey(Str &key, const char* other, int len){
+            if (key.length()!=len) return false;
+            for (int j=0;j<len;j++){
+                if (tolower((unsigned char)key[j])!=tolower((unsigned char)other[j])) return false;
+            }
+            return true;
+        }
+
+        // adds or replaces a line
+        void setLine(const char* key, int keyLen, const char* value, int valueLen){
+            HttpHeaderLine *hl = headerLine(key, keyLen);
+            if (hl==nullptr){
+                HttpLogger.log(create_new_lines ? Error : Debug,"HttpHeader::put - did not add HttpHeaderLine for %.*s", keyLen, key);
+                return;
+            }
+            if (valueLen>0){
+                hl->value.substring(value, 0, valueLen);
+            } else {
+                hl->value = "";
+            }
+            hl->active = true;
+            HttpLogger.log(Debug,"HttpHeader::put '%s' : %s", hl->key.c_str(), hl->value.c_str());
+
+            // names and encodings are not case sensitive; chunked is always the last encoding
+            if (hl->key.equalsIgnoreCase(TRANSFER_ENCODING) && hl->value.endsWithIgnoreCase(CHUNKED)){
+                HttpLogger.log(Info,"HttpHeader::put -> is_chunked!!!");
+                this->is_chunked = true;
+            }
         }
 
         // gets or creates a header line by key
-        HttpHeaderLine *headerLine(const char* key) {
-            if (key!=nullptr){
-                for (auto it = lines.begin() ; it != lines.end(); ++it){
-                    HttpHeaderLine *pt = (*it);
-                    if (pt!=nullptr && pt->key.c_str()!=nullptr){
-                        if (pt->key.equalsIgnoreCase(key)){
-                            pt->active = true;
-                            return pt;
-                        }
-                    }
-                }
-                if (create_new_lines){
-                    HttpHeaderLine *newLine = new HttpHeaderLine();
-                    HttpLogger.log(Debug,"HttpHeader::headerLine - new line created for %s", key);
-                    newLine->active = true;
-                    newLine->key = key;
-                    lines.push_back(newLine);
-                    return newLine;
-                }
-            } else {
-                HttpLogger.log(Error,"HttpHeader::headerLine", "The key must not be null");
+        HttpHeaderLine *headerLine(const char* key, int len) {
+            HttpHeaderLine *unused = nullptr;
+            for (auto it = lines.begin() ; it != lines.end(); ++it){
+                HttpHeaderLine &line = *it;
+                if (isSameKey(line.key, key, len)) return &line;
+                if (!line.active && unused==nullptr) unused = &line;
             }
-            return nullptr;            
+            if (!create_new_lines) return nullptr;
+            // use the memory of a line which is not needed any more
+            if (unused==nullptr){
+                if (lines.size()>=(size_t)MaxHeaderLines) return nullptr;
+                lines.push_back(HttpHeaderLine());
+                unused = &lines.back();
+            }
+            unused->key.substring(key, 0, len);
+            return unused;
         }
 
         TinyMethodID getMethod(const char* line){
-            // set action
-            for (int j=0; methods[j]!=nullptr;j++){
-                const char *action = methods[j];
-                int len = strlen(action);
-                if (strncmp(action,line,len)==0){
+            // the method must be followed by a space
+            for (int j=T_GET; methods[j]!=nullptr;j++){
+                int len = strlen(methods[j]);
+                if (strncmp(methods[j],line,len)==0 && (line[len]==' ' || line[len]==0)){
                     return (TinyMethodID) j;
                 }
             }
-            return (TinyMethodID)0;
+            return T_UNDEFINED;
         }
 
-
-        virtual void write1stLine(Client &out) = 0;
+        virtual void write1stLine(Str &out) = 0;
         virtual void parse1stLine(const char *line) = 0;
 
      
@@ -365,18 +390,14 @@ class HttpRequestHeader : public HttpHeader {
         }
 
         // action path protocol
-        void write1stLine(Client &out){
-            char msg[201]={0};
-
-            const char* method_str = methods[this->method_id];
-            strncat(msg, method_str, 200);
-            strncat(msg, " ", 200);
-            strncat(msg, this->url_path.c_str(), 200);
-            strncat(msg, " ", 200);
-            strncat(msg, this->protocol_str.c_str(), 200);
-            strncat(msg, CRLF, 200);
-            out.print(msg);
-            HttpLogger.log(Info,"HttpRequestHeader::write1stLine:  %s", msg);
+        void write1stLine(Str &out){
+            out += methods[this->method_id];
+            out += " ";
+            out += this->url_path.c_str();
+            out += " ";
+            out += this->protocol_str.c_str();
+            out += CRLF;
+            HttpLogger.log(Info,"HttpRequestHeader::write1stLine:  %s", out.c_str());
         }
 
         // parses the requestline 
@@ -386,6 +407,9 @@ class HttpRequestHeader : public HttpHeader {
             StrView line_str(line);
             int space1 = line_str.indexOf(" ");
             int space2 = line_str.indexOf(" ", space1+1);
+            if (space2<0){
+                space2 = line_str.length();
+            }
 
             this->method_id = getMethod(line);
             this->protocol_str.substring(line_str, space2+1, line_str.length());
@@ -418,26 +442,21 @@ class HttpReplyHeader : public HttpHeader  {
         // reads the final chunked reply headers 
         void readExt(Client &in) {
             HttpLogger.log(Info,"HttpReplyHeader::readExt");
-            char line[MaxHeaderLineLength];   
-            readLine(in, line, MaxHeaderLineLength);
-            while(strlen(line)!=0){
-                put(line);                
-                readLine(in, line, MaxHeaderLineLength);
+            char* line = lineBuffer();
+            while (readLine(in, line, max_line_length)>0 && line[0]!=0){
+                put(line);
             }
         }
 
         // HTTP-Version SP Status-Code SP Reason-Phrase CRLF
-        void write1stLine(Client &out){
-            char msg[200];
-            StrView msg_str(msg,200);
-            msg_str = this->protocol_str.c_str();
-            msg_str += " ";
-            msg_str += this->status_code;
-            msg_str += " ";
-            msg_str += this->status_msg.c_str();
-            HttpLogger.log(Info,"HttpReplyHeader::write1stLine: %s", msg);
-            out.print(msg);
-            crlf(out);
+        void write1stLine(Str &out){
+            out += this->protocol_str.c_str();
+            out += " ";
+            out += this->status_code;
+            out += " ";
+            out += this->status_msg.c_str();
+            out += CRLF;
+            HttpLogger.log(Info,"HttpReplyHeader::write1stLine: %s", out.c_str());
         }
 
 
@@ -451,16 +470,21 @@ class HttpReplyHeader : public HttpHeader  {
             int space2 = line_str.indexOf(' ',space1+1);
 
             // save http version 
+            if (space1<0){
+                status_msg = "";
+                return;
+            }
             protocol_str.substring(line_str,0,space1);
 
             // find response status code after the first space
-            char status_c[6];
-            StrView status(status_c,6);
-            status.substring(line_str, space1+1, space2);
-            status_code = atoi(status_c);
+            status_code = atoi(line+space1+1);
 
             // get reason-phrase after last SP
-            status_msg.substring(line_str, space2+1, line_str.length());
+            if (space2<0){
+                status_msg = "";
+            } else {
+                status_msg.substring(line_str, space2+1, line_str.length());
+            }
         }
 
 };

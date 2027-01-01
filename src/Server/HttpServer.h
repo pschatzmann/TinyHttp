@@ -10,7 +10,9 @@
 #include "Server/HttpRequestRewrite.h"
 #include "Extensions/Extension.h"
 #include "Server/HttpChunkWriter.h"
+#include "Server/HttpBufferedStream.h"
 #include "Server/HttpTunnel.h"
+#include "Server/HttpLock.h"
 #include <WiFi.h>
 
 
@@ -32,11 +34,16 @@ class HttpServer {
 
         ~HttpServer(){
             HttpLogger.log(Info,"~HttpServer");
-            handler_collection.clear();
-            request_header.clear(false);
-            reply_header.clear(false);
-            rewrite_collection.clear();
+            for (auto it = extension_collection.begin(); it != extension_collection.end(); ++it){
+                forgetServer(**it);
+            }
+            for (auto it = handler_collection.begin(); it != handler_collection.end(); ++it){
+                if ((*it).is_owned) delete (*it).line;
+            }
         }
+
+        HttpServer(const HttpServer&) = delete;
+        HttpServer& operator=(const HttpServer&) = delete;
 
         /// Starts the server on the indicated port - calls WiFi.begin(ssid, password);
         bool begin(int port, const char* ssid, const char* password){
@@ -48,6 +55,7 @@ class HttpServer {
         /// Starts the server on the indicated port
         bool begin(int port){
             HttpLogger.log(Info,"HttpServer %s:%d","begin", port);
+            HttpLockGuard guard(lock);
             this->port = port;
             this->is_active = true;
             server_ptr->begin(port);
@@ -84,42 +92,52 @@ class HttpServer {
         /// stops the server_ptr
         void end(){
             HttpLogger.log(Info,"HttpServer %s","end");
+            HttpLockGuard guard(lock);
             is_active = false;
-            buffer.resize(0);
+            while (!pending_clients.empty()){
+                pending_clients.front().client.stop();
+                pending_clients.pop_front();
+            }
+#ifdef ESP32
+            server_ptr->end();
+#endif
+            buffer.clear();
+            buffer.shrink_to_fit();
         }
 
         /// adds a rewrite rule
         void rewrite(const char* from, const char* to){
-            HttpRequestRewrite *line = new HttpRequestRewrite(from, to);
-            rewrite_collection.push_back(line);
+            HttpLockGuard guard(lock);
+            rewrite_collection.push_back(HttpRequestRewrite(from, to));
         }
 
 
-        /// register a generic handler
+        /// register a generic handler: the context must be valid as long as the handler is used
         void on(const char* url, TinyMethodID method, web_callback_fn fn,void* ctx[]=nullptr, int ctxCount=0){
             HttpLogger.log(Info,"on-generic %s",url);
             HttpRequestHandlerLine *hl = new HttpRequestHandlerLine();
-            hl->path = url;
+            hl->setPath(url);
             hl->fn = fn;
             hl->method = method;
             hl->context = ctx;
             hl->contextCount = ctxCount;
-            addHandler(hl);
+            addOwnHandler(hl);
         }
 
         /// register a handler with mime
         void on(const char* url, TinyMethodID method, const char* mime, web_callback_fn fn){
             HttpLogger.log(Info,"on-mime %s",url);
             HttpRequestHandlerLine *hl = new HttpRequestHandlerLine();
-            hl->path = url;
+            hl->setPath(url);
             hl->fn = fn;
             hl->method = method;
-            hl->mime = mime;
-            addHandler(hl);
+            hl->setMime(mime);
+            addOwnHandler(hl);
         }
 
 
-        /// register a handler which provides the indicated string
+        /// register a handler which provides the indicated string. The string is not copied, because it might
+        /// be big: so it must be valid as long as the server is used
         void on(const char* url, TinyMethodID method, const char* mime, const char* result) {
             HttpLogger.log(Info,"on-strings");
 
@@ -129,17 +147,21 @@ class HttpServer {
                     HttpLogger.log(Error,"The context is not available");
                     return;
                 }
-                const char* mime = static_cast<StrView*>(hl->context[0])->c_str();
+                const char* mime = static_cast<Str*>(hl->context[0])->c_str();
                 const char* msg = static_cast<StrView*>(hl->context[1])->c_str();
                 server_ptr->reply(mime, msg, 200);
             };
             HttpRequestHandlerLine *hl = new HttpRequestHandlerLine(2);
-            hl->context[0] = new StrView(mime);
+            hl->context[0] = new Str(mime);
             hl->context[1] = new StrView(result);
-            hl->path = url;
+            hl->release = [](HttpRequestHandlerLine *hl) {
+                delete static_cast<Str*>(hl->context[0]);
+                delete static_cast<StrView*>(hl->context[1]);
+            };
+            hl->setPath(url);
             hl->fn = lambda;
             hl->method = method;
-            addHandler(hl);
+            addOwnHandler(hl);
         }
   
         /// register a redirection
@@ -155,22 +177,25 @@ class HttpServer {
                 Url *url = static_cast<Url*>(hl->context[0]);
                 reply_header.setValues(301, "Moved");
                 reply_header.put(LOCATION, url->url());
-                reply_header.put("X-Forwarded-Host",(const char*)hl->context[1]);
+                reply_header.put("X-Forwarded-Host",server_ptr->localHost());
+                reply_header.put(CONTENT_LENGTH, 0);
+                reply_header.put(CONNECTION, CON_CLOSE);
                 reply_header.write(server_ptr->client());
                 server_ptr->endClient(); 
             };
 
             HttpRequestHandlerLine *hl = new HttpRequestHandlerLine(1);
-            const char* lh = localHost();
             hl->context[0] = new Url(redirect);
-            hl->context[1] = (void*) lh;
-            hl->path = url;
+            hl->release = [](HttpRequestHandlerLine *hl) {
+                delete static_cast<Url*>(hl->context[0]);
+            };
+            hl->setPath(url);
             hl->fn = lambda;
             hl->method = method;
-            addHandler(hl);
+            addOwnHandler(hl);
         }
 
-        /// register a redirection
+        /// register a tunnel: the reply is provided by the indicated url
         void on(const char*url, TinyMethodID method, HttpTunnel &tunnel){
             HttpLogger.log(Info,"on-HttpTunnel %s",url);
 
@@ -190,19 +215,17 @@ class HttpServer {
                     server_ptr->replyNotFound();
                     return;
                 }
-                const char* content_len = p_tunnel->request().reply().get(CONTENT_LENGTH);
-                StrView content_len_str{content_len};
                 // provide result
-                server_ptr->reply(mime, *p_in, content_len_str.toInt());
+                server_ptr->reply(mime, p_tunnel->request());
             };
 
-            HttpRequestHandlerLine *hl = new HttpRequestHandlerLine();
-            hl->path = url;
+            HttpRequestHandlerLine *hl = new HttpRequestHandlerLine(1);
+            hl->setPath(url);
             hl->method = method;
-            hl->mime = tunnel.mime();
+            hl->setMime(tunnel.mime());
             hl->context[0] = &tunnel;
             hl->fn = lambda;
-            addHandler(hl);
+            addOwnHandler(hl);
         }
 
         /// generic handler - you can overwrite this method to provide your specifc processing logic
@@ -212,18 +235,16 @@ class HttpServer {
             bool result = false;
             // check in registered handlers
             Str pathStr{path};
-            // if path contains a query string, remove it
-            int pos = pathStr.indexOf("?");
-            if (pos >= 0){
-                pathStr.substring(pathStr, 0, pos);
-                HttpLogger.log(Debug, "onRequest - pathStr: %s", pathStr.c_str());
-            }       
+            // if path contains a query string (or a fragment), remove it
+            pathStr.setLength(strcspn(path, "?#"));
+            HttpLogger.log(Debug, "onRequest - pathStr: %s", pathStr.c_str());
 
             for (auto it = handler_collection.begin() ; it != handler_collection.end(); ++it) {
-                HttpRequestHandlerLine *handler_line_ptr = *it;
+                HttpRequestHandlerLine *handler_line_ptr = (*it).line;
                 HttpLogger.log(Info,"onRequest - checking: %s %s %s", nullstr(handler_line_ptr->path), methods[handler_line_ptr->method], nullstr(handler_line_ptr->mime));
 
-                if (pathStr.matches(handler_line_ptr->path) 
+                if (handler_line_ptr->fn!=nullptr
+                && pathStr.matches(handler_line_ptr->path) 
                 && request_header.method() == handler_line_ptr->method
                 && matchesMime(handler_line_ptr->mime, request_header.accept())) {
                     // call registed handler function
@@ -242,7 +263,8 @@ class HttpServer {
             HttpChunkWriter chunk_writer;
             while (inputStream.available()){
                 int len = inputStream.readBytes(buffer.data(), buffer_size);
-                chunk_writer.writeChunk(*client_ptr,(const char*)buffer.data(), len);
+                // stop at the end of the data or if the client is gone
+                if (len<=0 || chunk_writer.writeChunk(*client_ptr,(const char*)buffer.data(), len)!=len) break;
             }
             // final chunk
             chunk_writer.writeEnd(*client_ptr);
@@ -255,24 +277,52 @@ class HttpServer {
             reply_header.setValues(status, msg);
             reply_header.put(TRANSFER_ENCODING,CHUNKED);
             reply_header.put(CONTENT_TYPE,contentType);
-            reply_header.put(CONNECTION,CON_KEEP_ALIVE);
+            reply_header.put(CONNECTION,CON_CLOSE);
             reply_header.write(this->client());
         }
 
-        /// write reply - copies data from input stream with header size
+        /// write reply - copies the indicated number of bytes from the input stream. If the size is negative we send
+        /// all available data without Content-Length
         void reply(const char* contentType, Stream &inputStream, int size, int status=200, const char* msg=SUCCESS){
             HttpLogger.log(Info,"reply %s","stream");
             reply_header.setValues(status, msg);
-            reply_header.put(CONTENT_LENGTH,size);
+            if (size>=0) reply_header.put(CONTENT_LENGTH,size);
             reply_header.put(CONTENT_TYPE,contentType);
-            reply_header.put(CONNECTION,CON_KEEP_ALIVE);
+            reply_header.put(CONNECTION,CON_CLOSE);
             reply_header.write(this->client());
 
-            while (inputStream.available()){
-                int len = inputStream.readBytes(buffer.data(), buffer_size);
-                int written = client_ptr->write((const uint8_t*)buffer.data(), len);
+            int open = size;
+            while (open!=0){
+                if (inputStream.available()<=0){
+                    // the promised data might arrive later
+                    if (size<0 || !waitForData(inputStream, timeout)) break;
+                }
+                int max_len = open>0 && open<buffer_size ? open : buffer_size;
+                int len = inputStream.readBytes(buffer.data(), max_len);
+                // stop at the end of the data or if the client is gone
+                if (len<=0 || !write(buffer.data(), len)) break;
+                if (open>0) open -= len;
             }
-            //inputStream.close();
+            if (open>0) HttpLogger.log(Error,"reply: %d bytes are missing", open);
+            endClient();
+        }
+
+        /// write reply - forwards the data of a http request
+        void reply(const char* contentType, HttpRequest &request, int status=200, const char* msg=SUCCESS){
+            HttpLogger.log(Info,"reply %s","request");
+            reply_header.setValues(status, msg);
+            // the length is not known if the data is chunked
+            if (!request.reply().isChunked()){
+                reply_header.put(CONTENT_LENGTH, request.reply().get(CONTENT_LENGTH));
+            }
+            reply_header.put(CONTENT_TYPE,contentType);
+            reply_header.put(CONNECTION,CON_CLOSE);
+            reply_header.write(this->client());
+            int len;
+            while ((len = request.readBody((uint8_t*)buffer.data(), buffer_size))>0){
+                if (!write(buffer.data(), len)) break;
+            }
+            request.stop();
             endClient();
         }
 
@@ -281,9 +331,11 @@ class HttpServer {
             HttpLogger.log(Info,"reply %s","callback");
             reply_header.setValues(status, msg);
             reply_header.put(CONTENT_TYPE,contentType);
-            reply_header.put(CONNECTION,CON_KEEP_ALIVE);
+            reply_header.put(CONNECTION,CON_CLOSE);
             reply_header.write(this->client());
-            callback(*client_ptr);
+            HttpBufferedStream out(*client_ptr, buffer.data(), buffer_size);
+            callback(out);
+            out.flush();
             //inputStream.close();
             endClient();
         }
@@ -291,13 +343,14 @@ class HttpServer {
         /// write reply - string with header size
         void reply(const char* contentType, const char* str, int status=200, const char* msg=SUCCESS){
             HttpLogger.log(Info,"reply %s","str");
+            if (str==nullptr) str = "";
             int len = strlen(str);
             reply_header.setValues(status, msg);
             reply_header.put(CONTENT_LENGTH,len);
             reply_header.put(CONTENT_TYPE,contentType);
-            reply_header.put(CONNECTION,CON_KEEP_ALIVE);
+            reply_header.put(CONNECTION,CON_CLOSE);
             reply_header.write(this->client());
-            client_ptr->write((const uint8_t*)str, len);
+            write(str, len);
             endClient();
         }
 
@@ -316,6 +369,8 @@ class HttpServer {
         void reply(int status, const char* msg) {
             HttpLogger.log(Info,"reply %d",status);
             reply_header.setValues(status, msg);
+            reply_header.put(CONTENT_LENGTH, 0);
+            reply_header.put(CONNECTION, CON_CLOSE);
             reply_header.write(this->client());
             endClient();
         }
@@ -324,6 +379,12 @@ class HttpServer {
         HttpRequestHeader &requestHeader() {
             return request_header;
         }     
+
+        /// provides the length of the data in the request or 0 if it is not defined
+        long contentLength() {
+            const char* len = request_header.get(CONTENT_LENGTH);
+            return len==nullptr ? 0 : atol(len);
+        }
 
         /// provides the reply header
         HttpReplyHeader & replyHeader() {
@@ -334,7 +395,7 @@ class HttpServer {
         void endClient() {
             HttpLogger.log(Info,"HttpServer %s","endClient");
             //client_ptr->flush();
-            client_ptr->stop();
+            if (client_ptr!=nullptr) client_ptr->stop();
         }
 
         /// print a CR LF
@@ -343,16 +404,51 @@ class HttpServer {
             //client_ptr->flush();
         }
 
-        /// registers an extension
+        /// registers an extension: its handlers are removed when the extension is destroyed
         void addExtension(Extension &out){
             HttpLogger.log(Info,"HttpServer %s","addExtension");
-            out.open(this);
+            HttpLockGuard guard(lock);
+            for (auto it = extension_collection.begin(); it != extension_collection.end(); ++it){
+                if (*it==&out){
+                    HttpLogger.log(Warning,"addExtension: the extension was already added");
+                    return;
+                }
+            }
             extension_collection.push_back(&out);
+            Extension::Registration registration;
+            registration.server = this;
+            registration.remove = [](HttpServer *server, Extension *extension){ server->removeExtension(*extension); };
+            out.registrations.push_back(registration);
+
+            // the handlers which are added by open() belong to the extension
+            Extension *prior = open_extension;
+            open_extension = &out;
+            out.open(this);
+            open_extension = prior;
+        }
+
+        /// removes an extension together with its handlers
+        void removeExtension(Extension &ext){
+            HttpLogger.log(Info,"HttpServer %s","removeExtension");
+            // the extension might just be in destruction: so its handlers might not exist any more
+            HttpLockGuard guard(lock);
+            for (int pos=(int)handler_collection.size()-1; pos>=0; pos--){
+                Handler handler = handler_collection[pos];
+                if (handler.extension==&ext){
+                    handler_collection.erase(handler_collection.begin()+pos);
+                    if (handler.is_owned) delete handler.line;
+                }
+            }
+            for (int pos=(int)extension_collection.size()-1; pos>=0; pos--){
+                if (extension_collection[pos]==&ext) extension_collection.erase(extension_collection.begin()+pos);
+            }
+            forgetServer(ext);
         }
 
         /// adds a new handler
+        /// (which must be valid as long as the server or the related extension is used)
         void addHandler(HttpRequestHandlerLine *handlerLinePtr){
-            handler_collection.push_back(handlerLinePtr);
+            addHandler(handlerLinePtr, false);
         }
 
         /// Legacy method: same as copy();
@@ -362,29 +458,30 @@ class HttpServer {
 
         /// Call this method from your loop!
         void copy(){
-            // get the actual client_ptr
-            if (is_active) {
-                WiFiClient client = server_ptr->accept();
-#ifdef ESP32
-                client.setNoDelay(true);
-#endif
-                if (client.connected()) {
+            if (!is_active) return;
+            int delay_ms = 0;
+            {
+                HttpLockGuard guard(lock);
+                // it might have been stopped by another task
+                if (!is_active) return;
+                acceptClient();
+                WiFiClient client;
+                if (nextClient(client)) {
                     HttpLogger.log(Info,"copy: hasClient");
-                    client.setTimeout(timeout);
                     client_ptr = &client;
-
                     // process the new client with standard functionality
-                    if (client.available()>5) {
-                        processRequest();
-                    }
-
+                    processRequest();
                     // process doLoop of all registed (and opened) extension_collection 
                     processExtensions();
+                    client_ptr = nullptr;
                 } else {
-                    // give other tasks a chance 
-                    delay(no_connect_dela);
+                    // the open streams need to be processed also if there is no new client
+                    processExtensions();
+                    delay_ms = pending_clients.empty() ? no_connect_dela : 1;
                 }
             }
+            // give other tasks a chance 
+            if (delay_ms>0) delay(delay_ms);
         }
 
         /// Provides the current client
@@ -399,10 +496,9 @@ class HttpServer {
 
         /// Determines the local ip address 
         const char *localHost() {
-            if (local_host==nullptr){
-                local_host = WiFi.localIP().toString().c_str();
-            }
-            return local_host;
+            // not cached: it is only valid after we are connected and it might change
+            local_host = WiFi.localIP().toString().c_str();
+            return local_host.c_str();
         }
 
         void setNoConnectDelay(int delay){
@@ -414,22 +510,120 @@ class HttpServer {
             this->timeout = timeout;
         }   
 
+        /// Defines how long (in milliseconds) we wait for the request of a connected client
+        void setRequestTimeout(unsigned long timeout){
+            request_timeout = timeout;
+        }
+
+        /// Defines the maximum length of a header line (incl. the url). The default is MaxHeaderLineLength
+        void setMaxHeaderLineLength(int len){
+            request_header.setMaxLineLength(len);
+        }
+
     protected:
+        /**
+         * @brief Registered handler with the information who needs to release it
+         */
+        struct Handler {
+            HttpRequestHandlerLine *line = nullptr;
+            bool is_owned = false;          // deleted by the server
+            Extension *extension = nullptr; // extension which has added the handler
+        };
+        /**
+         * @brief Connected client which has not sent any data yet
+         */
+        struct PendingClient {
+            WiFiClient client;
+            unsigned long start = 0;
+        };
+        static const int MaxPendingClients = 5;
+
         // data
         HttpRequestHeader request_header;
         HttpReplyHeader reply_header;
-        List<HttpRequestHandlerLine*> handler_collection;
+        List<Handler> handler_collection;
         List<Extension*> extension_collection;
-        List<HttpRequestRewrite*> rewrite_collection;
+        List<HttpRequestRewrite> rewrite_collection;
+        List<PendingClient> pending_clients;
+        Extension *open_extension = nullptr;
+        HttpLock lock;
         WiFiClient *client_ptr = nullptr;
         WiFiServer *server_ptr = nullptr;
         bool is_active = false;
         Vector<char> buffer{0};
-        const char* local_host = nullptr;
+        Str local_host;
         int buffer_size = 0;
         int no_connect_dela = 20;
         int port = 80;
         int timeout = 1000;
+        unsigned long request_timeout = HttpIOTimeout;
+
+        /// adds a handler which will be deleted by the server
+        void addOwnHandler(HttpRequestHandlerLine *handlerLinePtr){
+            addHandler(handlerLinePtr, true);
+        }
+
+        void addHandler(HttpRequestHandlerLine *handlerLinePtr, bool isOwned){
+            HttpLockGuard guard(lock);
+            Handler handler;
+            handler.line = handlerLinePtr;
+            handler.is_owned = isOwned;
+            handler.extension = open_extension;
+            handler_collection.push_back(handler);
+        }
+
+        /// The extension does not need to inform us any more when it is destroyed
+        void forgetServer(Extension &ext){
+            for (int pos=(int)ext.registrations.size()-1; pos>=0; pos--){
+                if (ext.registrations[pos].server==this) ext.registrations.erase(ext.registrations.begin()+pos);
+            }
+        }
+
+        /// The request might arrive later than the connection: so we just remember the client
+        void acceptClient(){
+            WiFiClient client = server_ptr->accept();
+            if (!client.connected()) return;
+#ifdef ESP32
+            client.setNoDelay(true);
+#endif
+            // available() is blocking on some platforms: a client w/o request must not delay the others
+            client.setTimeout(1);
+            if (pending_clients.size()>=(size_t)MaxPendingClients){
+                HttpLogger.log(Warning,"too many clients without request");
+                pending_clients.front().client.stop();
+                pending_clients.pop_front();
+            }
+            PendingClient pending;
+            pending.client = client;
+            pending.start = millis();
+            pending_clients.push_back(pending);
+        }
+
+        /// Provides the first client which has sent some data
+        bool nextClient(WiFiClient &result){
+            for (int pos=0; pos<(int)pending_clients.size();){
+                PendingClient &pending = pending_clients[pos];
+                bool has_data = pending.client.available()>0;
+                if (has_data){
+                    result = pending.client;
+                    result.setTimeout(timeout);
+                } else if (pending.client.connected() && millis()-pending.start<request_timeout){
+                    pos++;
+                    continue;
+                } else {
+                    HttpLogger.log(Info,"client without request");
+                    pending.client.stop();
+                }
+                pending_clients.erase(pending_clients.begin()+pos);
+                if (has_data) return true;
+            }
+            return false;
+        }
+
+        /// Writes the data to the actual client: returns false if this was not possible
+        bool write(const char* data, size_t len){
+            return writeAll(*client_ptr, (const uint8_t*)data, len) == len;
+        }
 
         /// Converts null to an empty string
         const char* nullstr(const char* in){
@@ -443,6 +637,10 @@ class HttpServer {
             request_header.read(this->client());
             // provide reply with empty header
             reply_header.clear();
+            if (request_header.isFirstLineCutOff()){
+                reply(414, "URI Too Long");
+                return;
+            }
             // determine the path
             const char* path = request_header.urlPath();
             path = resolveRewrite(path);
@@ -466,21 +664,53 @@ class HttpServer {
         /// determiens the potentially rewritten url which should be used for the further processing
         const char *resolveRewrite(const char* from){
              for (auto i = rewrite_collection.begin(); i != rewrite_collection.end(); ++i) {
-                HttpRequestRewrite *rewrite = (*i);
-                if (rewrite->from.matches(from)){
-                    return rewrite->to.c_str();
+                HttpRequestRewrite &rewrite = (*i);
+                if (rewrite.from.matches(from)){
+                    return rewrite.to.c_str();
                 }
             }    
             return from;
         }
 
-        /// compares mime of handler with mime of request: provides true if they match of one is null (=any value)
+        /// compares mime of handler with the accepted mimes of the request (e.g. text/html, text/*;q=0.8): provides
+        /// true if one matches or if one is not defined (=any value). Parameters like the charset are ignored
         bool matchesMime(const char *handler_mime, const char* request_mime) {
-            if (handler_mime==nullptr || request_mime==nullptr){
+            if (handler_mime==nullptr || request_mime==nullptr || *request_mime==0){
                 return true;
             }
-            bool result = StrView(request_mime).contains(handler_mime);
-            return result;
+            int handler_len = mimeLength(handler_mime);
+            while (*request_mime!=0){
+                while (*request_mime==' ' || *request_mime=='\t' || *request_mime==',') request_mime++;
+                int len = mimeLength(request_mime);
+                if (len>0 && isSameMime(handler_mime, handler_len, request_mime, len)) return true;
+                // move to next entry
+                request_mime += strcspn(request_mime, ",");
+            }
+            return false;
+        }
+
+        /// length of a mime type without parameters
+        static int mimeLength(const char* mime){
+            return strcspn(mime, ";, \t");
+        }
+
+        /// compares the type and subtype: each of them can be a * on both sides
+        static bool isSameMime(const char* a, int lenA, const char* b, int lenB){
+            int typeA = strcspn(a, "/;, \t");
+            int typeB = strcspn(b, "/;, \t");
+            if (!isSameMimePart(a, typeA, b, typeB)) return false;
+            // there is no subtype
+            if (typeA>=lenA || typeB>=lenB) return *a=='*' || *b=='*' || (typeA>=lenA && typeB>=lenB);
+            return isSameMimePart(a+typeA+1, lenA-typeA-1, b+typeB+1, lenB-typeB-1);
+        }
+
+        static bool isSameMimePart(const char* a, int lenA, const char* b, int lenB){
+            if ((lenA==1 && *a=='*') || (lenB==1 && *b=='*')) return true;
+            if (lenA!=lenB) return false;
+            for (int j=0;j<lenA;j++){
+                if (tolower((unsigned char)a[j])!=tolower((unsigned char)b[j])) return false;
+            }
+            return true;
         }
 
 

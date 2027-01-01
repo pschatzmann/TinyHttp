@@ -19,7 +19,7 @@ class HttpTunnel {
         /// Executes the get request
         Stream *get() {
             HttpLogger.log(Info,"HttpTunnel::get");
-            if (isOk(v_request.get(v_url, v_mime))){
+            if (isOk(v_request.get(v_url, v_mime.c_str()))){
                 return v_request.client();
             }
             return nullptr;
@@ -30,14 +30,14 @@ class HttpTunnel {
         }
 
         const char *mime() {
-            return v_mime;
+            return v_mime.c_str();
         }
 
 
     protected:
         Url v_url;
         HttpRequest v_request;
-        const char* v_mime;
+        Str v_mime;
 
         bool isOk(int code){
             return code>=200 && code<300;

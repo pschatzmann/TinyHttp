@@ -13,6 +13,11 @@
 #include "HttpServer.h"
 #include "HttpExtensions.h"
 
+// The desktop build uses a different port, because 80 is reserved
+#ifndef HTTP_PORT
+#define HTTP_PORT 80
+#endif
+
 // I was using the AudioKit to test: It has quite some strange SD pin setup
 #define PIN_AUDIO_KIT_SD_CARD_CS 13
 #define PIN_AUDIO_KIT_SD_CARD_MISO 2
@@ -26,17 +31,24 @@ WiFiServer wifi;
 HttpServer server(wifi);
 ExtensionSD sd("/*", PIN_AUDIO_KIT_SD_CARD_CS); // or use ExtensionSDStreamed
 
+void setupTestFiles();
+void setupTestFile(const char* fileName, const char* content);
+
 void setup() {
     Serial.begin(115200);
     HttpLogger.begin(Serial, Info);
  
     // If you use custom pins for the CD drive: Comment out if you use the standard pins
+#ifdef ESP32
     SPI.begin(PIN_AUDIO_KIT_SD_CARD_CLK, PIN_AUDIO_KIT_SD_CARD_MISO, PIN_AUDIO_KIT_SD_CARD_MOSI, PIN_AUDIO_KIT_SD_CARD_CS);
+#else
+    SPI.begin();
+#endif
 
     // start server
     server.rewrite("/","/index.html");
     server.addExtension(sd);
-    server.begin(80, ssid, password);
+    server.begin(HTTP_PORT, ssid, password);
     HttpLogger.log(Info,"server was started...");
 
     // create test files
@@ -57,7 +69,7 @@ void setupTestFiles(){
 }
 
 void setupTestFile(const char* fileName, const char* content){
-    HttpLogger.log(Info,"setupTestFile", fileName);
+    HttpLogger.log(Info,"setupTestFile %s", fileName);
     File file = SD.open(fileName, FILE_WRITE);
     file.seek(0);
     file.write((uint8_t*)content, strlen(content));

@@ -4,6 +4,7 @@
 #include "SPI.h"
 #include "SD.h"
 #include "Basic/Str.h"
+#include "Server/HttpLogger.h"
 
 namespace tinyhttp {
 
@@ -19,97 +20,120 @@ class SDStack {
             this->file_name = fileName;
             if (resume) {
                 File file = SD.open(fileName);
-                this->max_position = file.size();   
-                file.close();
+                this->max_position = file ? file.size() : 0;
+                if (file) file.close();
             } else {
                 this->max_position = 0;   
             }
         }
 
+        /// Defines an alternative file name: only possible as long as the stack is empty
+        bool setFileName(const char* fileName) {
+            if (max_position>0) return false;
+            this->file_name = fileName;
+            return true;
+        }
+
+        const char* fileName() {
+            return file_name.c_str();
+        }
+
         // delete the content
         void reset() {
-            SD.remove(this->file_name);
+            if (SD.exists(file_name.c_str())) SD.remove(file_name.c_str());
             this->max_position = 0;   
             this->result_string.clear();
         }
 
         // push a string
-        void* push(const char* data){
-            HttpLogger.log(Info,"SDStack %s %s", "push", data);
-            int len = strlen(data);
+        bool push(const char* data){
+            if (data==nullptr) return false;
             // write with trailing 0
-            push(data, len+1);
+            return push(data, strlen(data)+1);
         }
 
         // adds some data and the record size to the end
-        void* push(const void* data, int len){
+        bool push(const void* data, int len){
             HttpLogger.log(Info,"SDStack %s", "push");
-            File file = SD.open(file_name, FILE_WRITE);
-            if (file){
-                file.seek(max_position);
-                file.write((uint8_t*)data, len);
-
-                file.write((uint8_t*)&len, position_size);
-                max_position += (len + position_size);
-                file.close();
-            } else {
-                HttpLogger.log(Error,"SDStack::push - Could not open file: %s", file_name);
+            // empty records are not supported
+            if (data==nullptr || len<=0) return false;
+            File file = openForWrite();
+            if (!file){
+                HttpLogger.log(Error,"SDStack::push - Could not open file: %s", file_name.c_str());
+                return false;
             }
+            file.seek(max_position);
+            bool ok = file.write((const uint8_t*)data, len)==(size_t)len
+                && file.write((const uint8_t*)&len, position_size)==(size_t)position_size;
+            file.close();
+            if (ok) max_position += (len + position_size);
+            return ok;
         } 
 
         // pops data from the end. We return a pointer to an internal buffer which contains the data 
         // - if the stack is empty we return nullptr
         void* pop(int &len) {
-            void* result = nullptr;
-
-            File file = SD.open(file_name);
-            if (file && max_position > 0){
-                // read last size
-                if (!file.seek(max_position - position_size)){
-                    HttpLogger.log(Error,"SDStack::pop", "seek failed");
-                }
-                // read record length
-                int len;
-                file.read((uint8_t*)&len, position_size);
-
-                // read record into buffer of stirng
-                result_string.setCapacity(len);
-                int new_position = max_position - position_size - len;
-                file.seek(new_position);
-                file.read((uint8_t*)result_string.c_str(), len);
-                // update end
-                max_position = new_position;
-                result = (void*)result_string.c_str();
-                len = result_string.length();
-                file.close();
-
-                if (max_position<=position_size) {
-                    HttpLogger.log(Info,"SDStack::pop %s", "last entry");
-                    max_position = 0;
-                    len = 0;
-                }
-
-            } else {
+            len = 0;
+            if (max_position<=0){
                 HttpLogger.log(Info,"SDStack::pop %s", "no data");
-                len = 0;
+                return nullptr;
             }
-            return result;
+            File file = SD.open(file_name.c_str());
+            if (!file){
+                HttpLogger.log(Error,"SDStack::pop - Could not open file: %s", file_name.c_str());
+                return nullptr;
+            }
 
+            // read record length
+            int record_len = 0;
+            bool ok = file.seek(max_position - position_size)
+                && (int)file.read((uint8_t*)&record_len, position_size)==position_size;
+            int new_position = max_position - position_size - record_len;
+            if (ok && record_len>0 && new_position>=0){
+                // read record into buffer of string
+                result_string.allocate(record_len);
+                ok = file.seek(new_position)
+                    && (int)file.read((uint8_t*)result_string.c_str(), record_len)==record_len;
+            } else {
+                ok = false;
+            }
+            file.close();
+            if (!ok){
+                HttpLogger.log(Error,"SDStack::pop %s", "invalid data");
+                max_position = 0;
+                return nullptr;
+            }
+            // update end
+            max_position = new_position;
+            len = record_len;
+            return (void*)result_string.c_str();
         }
 
-        // convinience function to pop for a c strings
-        const StrView popStr() {
+        // convinience function to pop for a c strings: the result is valid until the next pop
+        StrView popStr() {
             HttpLogger.log(Info,"SDStack %s", "popStr");
             int len;
-            char* str = (char*)pop(len);
-            return StrView(str, len, len);
+            return StrView((const char*)pop(len));
         }
 
     protected:
-        const char* file_name;
+        Str file_name;
         const int position_size = sizeof(int);
         int max_position;
         Str result_string = Str(80);
+
+        // FILE_WRITE replaces the file on some platforms, so we use it only for the first record
+        File openForWrite() {
+            if (max_position==0){
+                if (SD.exists(file_name.c_str())) SD.remove(file_name.c_str());
+                return SD.open(file_name.c_str(), FILE_WRITE);
+            }
+#ifdef ESP32
+            return SD.open(file_name.c_str(), "r+");
+#else
+            return SD.open(file_name.c_str(), O_RDWR);
+#endif
+        }
 
 };
 

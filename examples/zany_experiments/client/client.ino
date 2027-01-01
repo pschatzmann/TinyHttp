@@ -38,9 +38,9 @@ void setup() {
     Serial.println(request.reply().get(CONTENT_TYPE));
 
     Serial.println("Result Data:");
-    while(request.available()>0){
-          // you can use read or readln
-          int len = request.read(buffer, 1023);
+    int len;
+    // you can also use read or readln
+    while((len = request.readBody(buffer, sizeof(buffer)))>0){
           Serial.write(buffer, len);
     }
     

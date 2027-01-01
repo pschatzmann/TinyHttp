@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Basic/Str.h"
 #include "Server/HttpCommon.h"
 
 namespace tinyhttp {
@@ -26,9 +27,9 @@ class MimeResolver {
         /// determines the mime type from the file extension
         virtual const char* getMime(const char* newName){
             if (mime_extensions!=nullptr){
-                Str name(newName);
+                StrView name(newName);
                 for (int j=0; mime_extensions[j].mime != nullptr;j++){
-                    if (name.endsWith(mime_extensions[j].extension)){
+                    if (name.endsWithIgnoreCase(mime_extensions[j].extension)){
                         return mime_extensions[j].mime;
                     }
                 }
@@ -38,9 +39,15 @@ class MimeResolver {
 
         virtual const char* getExtension(const char* mime){
             Str mimeStr(mime);
+            // ignore parameters: e.g. text/html; charset=UTF-8
+            int end = mimeStr.indexOf(";");
+            if (end>=0){
+                mimeStr.setLength(end);
+                mimeStr.rtrim();
+            }
             if (mime_extensions!=nullptr){
                 for (int j=0; mime_extensions[j].mime != nullptr;j++){
-                    if (Str(mime_extensions[j].mime) == mimeStr){
+                    if (mimeStr.equalsIgnoreCase(mime_extensions[j].mime)){
                         return mime_extensions[j].extension;
                     }
                 }

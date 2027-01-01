@@ -1,9 +1,10 @@
 #pragma once
 
-#include "Platform/AltStream.h"
+#include <Arduino.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include "Stream.h"
 
 namespace tinyhttp {
 
@@ -18,7 +19,7 @@ enum LogLevel {
     Error
 };
 
-const char* HttpLogLevelStr[] = {"Debug","Info","Warning","Error"};
+static const char* const HttpLogLevelStr[] = {"Debug","Info","Warning","Error"};
 
 /**
  * @brief Logger that writes messages dependent on the log level
@@ -48,12 +49,10 @@ class HttpLoggerClass {
         void log(LogLevel current_level, const char *fmt...) {
             if (current_level >= log_level && log_stream_ptr!=nullptr&& fmt!=nullptr){
                 char log_buffer[200];
-                strcpy(log_buffer,"TinyHttp - ");  
-                strcat(log_buffer, HttpLogLevelStr[current_level]);
-                strcat(log_buffer, ":     ");
+                int pos = snprintf(log_buffer, sizeof(log_buffer), "TinyHttp - %s:     ", HttpLogLevelStr[current_level]);
                 va_list arg;
                 va_start(arg, fmt);
-                vsprintf(log_buffer + 9, fmt, arg);
+                vsnprintf(log_buffer + pos, sizeof(log_buffer) - pos, fmt, arg);
                 va_end(arg);
                 log_stream_ptr->println(log_buffer);
             }
@@ -66,7 +65,20 @@ class HttpLoggerClass {
 
 };
 
-HttpLoggerClass HttpLogger;
+/**
+ * @brief Provides the memory for the common logger. This is a template, because in a header only library the
+ * static data of a template can be defined in the header and exists only once in the program.
+ */
+template <class T>
+struct HttpLoggerInstance {
+    static HttpLoggerClass logger;
+};
+
+template <class T>
+HttpLoggerClass HttpLoggerInstance<T>::logger;
+
+/// The logger which is used by all classes and files. Messages of global objects which are constructed
+/// before the logger are ignored.
+static HttpLoggerClass &HttpLogger = HttpLoggerInstance<void>::logger;
 
 }
-

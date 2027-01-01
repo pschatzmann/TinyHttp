@@ -1,6 +1,7 @@
 #pragma once
 
 #include "WiFi.h"
+#include "Server/HttpChunkWriter.h"
 
 namespace tinyhttp {
 
@@ -11,6 +12,8 @@ namespace tinyhttp {
 
 class HttpStreamedOutput {
     public:
+        virtual ~HttpStreamedOutput() = default;
+
         // provides the mime type
         virtual const char* mime() = 0;
 
@@ -19,6 +22,12 @@ class HttpStreamedOutput {
 
         // content that is written when the request is opened
         virtual void open(WiFiClient &client) = 0;
+
+        // like open() with some additional data which is only sent to the new client
+        virtual void open(WiFiClient &client, const uint8_t* header, int headerLen) {
+            open(client);
+            if (header!=nullptr) HttpChunkWriter().writeChunk(client, (const char*)header, headerLen);
+        }
 
         // checks if we have any open clients
         virtual bool isOpen() = 0;

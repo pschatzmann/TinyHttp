@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Basic/Str.h"
+#include "Basic/Vector.h"
 #include "Server/HttpHeader.h"
 
 namespace tinyhttp {
@@ -20,25 +22,52 @@ class HttpRequestHandlerLine {
     public:
         HttpRequestHandlerLine(int ctxSize=0){
             HttpLogger.log(Info,"HttpRequestHandlerLine");
-            contextCount = ctxSize;
-            context = new void*[ctxSize];
+            if (ctxSize>0){
+                own_context.resize(ctxSize);
+                context = own_context.data();
+                contextCount = ctxSize;
+            }
         }
 
         ~HttpRequestHandlerLine(){
             HttpLogger.log(Info,"~HttpRequestHandlerLine");
-            if (contextCount>0){
-                HttpLogger.log(Info,"HttpRequestHandlerLine %s","free");
-                delete[] context;
+            if (release!=nullptr){
+                release(this);
             }
         }
 
-        TinyMethodID method;
+        HttpRequestHandlerLine(const HttpRequestHandlerLine&) = delete;
+        HttpRequestHandlerLine& operator=(const HttpRequestHandlerLine&) = delete;
+
+        /// Defines the path (which can contain * and ?): we keep a copy
+        void setPath(const char* newPath){
+            path_str = newPath;
+            path = newPath==nullptr ? nullptr : path_str.c_str();
+        }
+
+        /// Defines the mime type: we keep a copy
+        void setMime(const char* newMime){
+            mime_str = newMime;
+            mime = newMime==nullptr ? nullptr : mime_str.c_str();
+        }
+
+        TinyMethodID method = T_UNDEFINED;
+        /// Use setPath() if the string is not valid as long as the handler
         const char* path = nullptr;
+        /// Use setMime() if the string is not valid as long as the handler
         const char* mime = nullptr;
-        web_callback_fn fn;
-        void** context;
-        int contextCount;
+        web_callback_fn fn = nullptr;
+        /// A context which was provided by the user is not released
+        void** context = nullptr;
+        int contextCount = 0;
         StrView *header = nullptr;
+        /// Optional: releases the objects in the context
+        void (*release)(HttpRequestHandlerLine *handlerLine) = nullptr;
+
+    protected:
+        Vector<void*> own_context{0};
+        Str path_str;
+        Str mime_str;
 };
 
 }

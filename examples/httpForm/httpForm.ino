@@ -1,5 +1,10 @@
 #include "HttpServer.h"
 
+// The desktop build uses a different port, because 80 is reserved
+#ifndef HTTP_PORT
+#define HTTP_PORT 80
+#endif
+
 // parameters
 float volumeControl = 1.0;
 int16_t clipThreashold = 4990;
@@ -87,7 +92,7 @@ void getHtml(HttpServer *server, const char*requestPath, HttpRequestHandlerLine 
 
 void postData(HttpServer *server, const char*requestPath, HttpRequestHandlerLine *hl) { 
     // parse the parameters
-    parameters.parse(server->client());
+    parameters.parse(server->client(), server->contentLength());
     // update parameters
     volumeControl = parameters.getFloat("volumeControl");
     clipThreashold = parameters.getInt("clipThreashold");
@@ -107,7 +112,7 @@ void setup(void) {
     
     server.on("/",T_GET, getHtml);
     server.on("/",T_POST, postData);
-    server.begin(80, ssid, password);
+    server.begin(HTTP_PORT, ssid, password);
 }
 
 // Arduino loop - copy data

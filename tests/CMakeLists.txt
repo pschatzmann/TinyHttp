@@ -1,23 +1,45 @@
-# Native unit tests: they run on the desktop with the help of the Arduino Emulator
+# Native tests: they run on the desktop with the help of the Arduino Emulator
 #
 #   cmake -S . -B build && cmake --build build -j
 #   ctest --test-dir build -j4 --output-on-failure
 
-# The tests use the Arduino API of the emulator and not our own replacements
-# in src/Platform, which are activated by PLATFORM_LINUX
-remove_definitions(-DPLATFORM_LINUX)
+option(TINYHTTP_SANITIZE "Build the tests with the address and undefined behavior sanitizers" ON)
 
-option(TINYHTTP_SANITIZE "Build the tests with the address and undefined behavior sanitizers" OFF)
-
-# Each test is a separate program, because the library headers define global variables
-foreach(name strings containers url protocol ticker client_server)
+# Each file is a separate program
+foreach(name strings containers url protocol ticker memory client_server extensions performance)
   add_executable(test_${name} test_${name}.cpp)
   target_link_libraries(test_${name} PRIVATE tinyhttp_library arduino_emulator)
-  if(TINYHTTP_SANITIZE)
-    target_compile_options(test_${name} PRIVATE -fsanitize=address,undefined -g)
+  if(name STREQUAL performance)
+    target_compile_options(test_${name} PRIVATE -O2)
+  elseif(TINYHTTP_SANITIZE)
+    target_compile_options(test_${name} PRIVATE -g -fsanitize=address,undefined
+                           -fno-sanitize-recover=undefined)
     target_link_options(test_${name} PRIVATE -fsanitize=address,undefined)
   endif()
   add_test(NAME ${name} COMMAND test_${name})
-  # prevent that a hanging connection blocks the test run
-  set_tests_properties(${name} PROPERTIES TIMEOUT 60)
+  set_tests_properties(${name} PROPERTIES TIMEOUT 120)
+endforeach()
+# the library must be usable from several files of a program
+target_sources(test_client_server PRIVATE second_file.cpp)
+
+# no other tests at the same time, because we measure the time
+set_tests_properties(performance PROPERTIES RUN_SERIAL ON)
+
+# Syntax checks (w/o https, because this is much faster): they are executed as tests, so that an error does not stop the build
+set(emulator_includes $<TARGET_PROPERTY:arduino_emulator,INTERFACE_INCLUDE_DIRECTORIES>)
+function(add_compile_test name file)
+  add_test(NAME ${name}
+           COMMAND ${CMAKE_CXX_COMPILER} -std=c++17 -fsyntax-only -w -DHOST
+                   "-I$<JOIN:${emulator_includes},;-I>"
+                   -I${PROJECT_SOURCE_DIR}/src -include Arduino.h -x c++ ${file}
+           COMMAND_EXPAND_LISTS)
+endfunction()
+
+# Each header must be usable without including other library headers first
+file(GLOB_RECURSE headers RELATIVE ${PROJECT_SOURCE_DIR}/src CONFIGURE_DEPENDS
+     ${PROJECT_SOURCE_DIR}/src/*.h)
+# Excluded: headers for other platforms
+list(FILTER headers EXCLUDE REGEX "ExtensionESPTask")
+foreach(header ${headers})
+  add_compile_test(header/${header} ${PROJECT_SOURCE_DIR}/src/${header})
 endforeach()

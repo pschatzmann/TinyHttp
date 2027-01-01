@@ -3,6 +3,7 @@
 #include "Basic/Str.h"
 #include "Server/Url.h"
 #include "Utils/MimeResolver.h"
+#include "Utils/SDFileNameMgr.h"
 #include "Utils/UrlExtractor.h"
 #include "TestUtils.h"
 
@@ -37,12 +38,17 @@ TEST(url_can_be_replaced) {
 TEST(url_with_colon_in_path) {
   Url url("http://host/a:b");
   // the colon of the path is used as start of the port
-  KNOWN_BUG(strcmp(url.host(), "host") == 0);
-  KNOWN_BUG(url.port() == 80);
+  CHECK(strcmp(url.host(), "host") == 0);
+  CHECK(url.port() == 80);
 }
 
-// Note: a url without path (http://host) is not tested, because Url::parse()
-// is then reading in front of the string
+TEST(url_without_path) {
+  Url url("http://host");
+  CHECK_STR(url.host(), "host");
+  CHECK_EQ(url.port(), 80);
+  CHECK_STR(url.path(), "/");
+  CHECK_STR(url.urlRoot(), "http://host");
+}
 
 TEST(url_extractor) {
   UrlExtractor extractor("http://");
@@ -75,6 +81,94 @@ TEST(mime_resolver_with_own_table) {
   MimeResolver resolver(table);
   CHECK_STR(resolver.getMime("a.mp3"), "audio/mpeg");
   CHECK_STR(resolver.getMime("a.css"), nullptr);
+}
+
+TEST(mime_resolver_common_types) {
+  MimeResolver resolver;
+  CHECK_STR(resolver.getMime("/index.html"), "text/html");
+  CHECK_STR(resolver.getMime("image.jpg"), "image/jpeg");
+}
+
+TEST(sd_file_names) {
+  SDFileNameMgr mgr;
+  mgr.setRootUrl("https://www.host.ch");
+  CHECK_STR(mgr.getName("https://www.host.ch/test/longpathname/test").c_str(),
+            "/test/longpath/name/test.htm");
+  CHECK_STR(mgr.getName("file", "image/png").c_str(), "/file.png");
+}
+
+TEST(sd_file_names_flexible) {
+  SDFileNameMgr mgr;
+  mgr.setRootUrl("http://host");
+  mgr.setTargetPath("dump/site/");
+  CHECK_STR(mgr.targetPath(), "/dump/site");
+  CHECK_STR(mgr.getName("http://host/longpathname/file").c_str(),
+            "/dump/site/longpath/name/file.htm");
+  mgr.setMaxNameLength(0);
+  CHECK_STR(mgr.getName("http://host/longpathname/a-long-file").c_str(),
+            "/dump/site/longpathname/a-long-file.htm");
+  CHECK_STR(mgr.getName("http://host/index.html", "text/html; charset=UTF-8").c_str(),
+            "/dump/site/index.html");
+  mgr.setTargetPath("");
+  CHECK_STR(mgr.getName("http://host/a.png", "image/png").c_str(), "/a.png");
+}
+
+TEST(sd_file_names_split_last) {
+  SDFileNameMgr mgr;
+  CHECK_STR(mgr.getName("/a/1234567890").c_str(), "/a/12345678/90.htm");
+}
+
+TEST(relative_url) {
+  Url url("/index.html");
+  CHECK_STR(url.path(), "/index.html");
+  CHECK_STR(url.url(), "/index.html");
+  CHECK_STR(url.host(), "");
+}
+
+TEST(url_fragment) {
+  Url url("http://host/a?x=1#part/b");
+  CHECK_STR(url.path(), "/a?x=1");
+  CHECK_STR(url.url(), "http://host/a?x=1#part/b");
+  CHECK_STR(Url("http://host#part").path(), "/");
+  CHECK_STR(Url("/a#part").path(), "/a");
+}
+
+TEST(url_with_user) {
+  Url url("http://user:p@ss@host:81/a@b:c");
+  CHECK_STR(url.host(), "host");
+  CHECK_EQ(url.port(), 81);
+  CHECK_STR(url.path(), "/a@b:c");
+  CHECK_EQ(Url("https://user:pw@host/").port(), 443);
+}
+
+TEST(url_ipv6) {
+  Url url("http://[fe80::1]:8080/a");
+  CHECK_STR(url.host(), "fe80::1");
+  CHECK_EQ(url.port(), 8080);
+  CHECK_EQ(Url("http://[::1]/").port(), 80);
+}
+
+TEST(relative_url_with_url_in_query) {
+  Url url("/login?from=http://host/a");
+  CHECK_STR(url.path(), "/login?from=http://host/a");
+  CHECK_STR(url.host(), "");
+}
+
+TEST(mime_resolver_ignores_case) {
+  MimeResolver resolver;
+  CHECK_STR(resolver.getMime("/INDEX.HTM"), "text/html");
+  CHECK_STR(resolver.getExtension("Image/GIF"), ".gif");
+}
+
+TEST(sd_file_names_with_invalid_characters) {
+  SDFileNameMgr mgr;
+  mgr.setMaxNameLength(0);
+  mgr.setRootUrl("http://host");
+  CHECK_STR(mgr.getName("http://host/a?b=c:d*e", "text/html").c_str(), "/a_b=c_d_e.htm");
+  mgr.setTargetPath("/dump");
+  CHECK_STR(mgr.getName("http://host/../../x", "text/html").c_str(), "/dump/__/__/x.htm");
+  SDFileNameMgr copy(mgr);
+  CHECK_STR(copy.targetPath(), "/dump");
 }
 
 int main() { return runTests(); }

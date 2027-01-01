@@ -11,6 +11,11 @@
 #include "HttpServer.h"
 #include "ArduinoJson.h"
 
+// The desktop build uses a different port, because 80 is reserved
+#ifndef HTTP_PORT
+#define HTTP_PORT 80
+#endif
+
 // json parameters
 float volumeControl = 1.0;
 int16_t clipThreashold = 4990;
@@ -51,7 +56,7 @@ void json2Parameters(Stream &in) {
 void addCors(HttpReplyHeader &header){
     header.put("Access-Control-Allow-Origin","*");
     header.put("Access-Control-Allow-Credentials", "true");
-    header.put("Access-Control-Allow-Methods", "T_GET,HEAD,OPTIONS,T_POST,PUT");
+    header.put("Access-Control-Allow-Methods", "GET,HEAD,OPTIONS,POST,PUT");
     header.put("Access-Control-Allow-Headers", "Access-Control-Allow-Headers, Origin,Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers");
 }
 
@@ -94,7 +99,7 @@ void setup(void) {
     server.on("/service",T_GET, getJson);
     server.on("/service",T_POST, postJson);
     server.on("/favicon.ico",T_GET, replyOK);
-    server.begin(80, ssid, password);
+    server.begin(HTTP_PORT, ssid, password);
 
 }
 

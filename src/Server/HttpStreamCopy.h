@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Basic/Vector.h"
 #include "Server/HttpChunkWriter.h"
 
 namespace tinyhttp {
@@ -9,17 +10,20 @@ namespace tinyhttp {
  * In the loop we can simply provide individual small chunks
  * until we are done.
  * 
- * We work on a copy of the WiFiClient
+ * We work on a copy of the WiFiClient. The input stream must be valid until
+ * the processing is finished.
  */
 
 class HttpStreamCopy {
     public:
-        HttpStreamCopy(Stream &input, WiFiClient &client, int outputSize=215){
+        HttpStreamCopy(Stream &input, WiFiClient &client, int outputSize=215) : client(client) {
             this->is_open=true;
             this->input_ptr = &input;
-            this->client_ptr = &client;
-            this->output_size = outputSize;
+            this->buffer.resize(outputSize);
         }
+
+        HttpStreamCopy(const HttpStreamCopy&) = delete;
+        HttpStreamCopy& operator=(const HttpStreamCopy&) = delete;
 
         ~HttpStreamCopy(){
             close();
@@ -31,11 +35,11 @@ class HttpStreamCopy {
 
         void doLoop(){
             if (is_open) {
-                char buffer[output_size];
-                if(input_ptr->available()>0 && client_ptr->connected()){
-                    int len = input_ptr->readBytes(buffer, output_size);
-                    writer.writeChunk(*client_ptr, buffer, len);
-                } else {
+                int len = 0;
+                if(input_ptr->available()>0 && client.connected()){
+                    len = input_ptr->readBytes(buffer.data(), buffer.size());
+                }
+                if (len<=0 || writer.writeChunk(client, buffer.data(), len)!=len){
                     close();
                 }
             }
@@ -44,17 +48,16 @@ class HttpStreamCopy {
     protected:
         HttpChunkWriter writer;
         Stream *input_ptr;
-        Client* client_ptr;
-        int output_size;
+        WiFiClient client;
+        Vector<char> buffer{0};
         bool is_open;
 
 
         void close() {
             if (is_open){
                 is_open = false;
-                //input_ptr->close();
-                writer.writeEnd(*client_ptr);
-                client_ptr = nullptr;    
+                if (client.connected()) writer.writeEnd(client);
+                client.stop();
             }            
         }
 

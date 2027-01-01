@@ -12,6 +12,11 @@
 #include "HttpServer.h"
 #include "HttpExtensions.h"
 
+// The desktop build uses a different port, because 80 is reserved
+#ifndef HTTP_PORT
+#define HTTP_PORT 80
+#endif
+
 const char* ssid = "SSID";
 const char* password = "PASSWORD";
 WiFiServer wifi;
@@ -39,7 +44,7 @@ void setup() {
 
     // register logger extension and start server
     server.addExtension(logger);
-    server.begin(80, ssid, password);
+    server.begin(HTTP_PORT, ssid, password);
     
 }
 

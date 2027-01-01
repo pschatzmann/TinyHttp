@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Server/HttpHeader.h" 
-#include "Platform/AltClient.h"
+#include "Client.h"
 #include "Server/HttpChunkReader.h"
 #include <WiFiClientSecure.h>
 
@@ -12,7 +12,9 @@ namespace tinyhttp {
  * @brief Simple API to process get, put, post, del http requests
  * 
  * The functionality is based on the Arduino Client class.
- * 
+ *
+ * Please note that the default client does not check the certificate of a https server. If you need this, provide
+ * your own client: e.g. a WiFiClientSecure for which you have called setCACert().
  */
 
 class HttpRequest{
@@ -21,6 +23,7 @@ class HttpRequest{
             HttpLogger.log(Info,"HttpRequest");
             default_client.setInsecure();
             setClient(default_client);
+            is_default_client = true;
         }
 
         HttpRequest(Client &client){
@@ -28,13 +31,18 @@ class HttpRequest{
             setClient(client);
         }
 
+        // the chunk reader refers to our reply header
+        HttpRequest(const HttpRequest&) = delete;
+        HttpRequest& operator=(const HttpRequest&) = delete;
+
         void setClient(Client &client){
             this->client_ptr = &client;
+            this->is_default_client = false;
         }
 
         // the requests usually need a host. This needs to be set if we did not provide a URL
         void setHost(const char* host){
-            HttpLogger.log(Info,"setHost", host);
+            HttpLogger.log(Info,"setHost %s", str(host));
             this->host_name = host;
         }
 
@@ -75,13 +83,13 @@ class HttpRequest{
 
         virtual int get(Url &url,const char* acceptMime=nullptr, const char *data=nullptr, int len=-1) {
             HttpLogger.log(Info,"get %s", str(url.url()));
-            this->accept = acceptMime;
+            this->accept = acceptMime==nullptr ? ACCEPT_ALL : acceptMime;
             return process(T_GET, url, nullptr, data, len);
         }
 
         virtual int head(Url &url,const char* acceptMime=nullptr, const char *data=nullptr, int len=-1) {
             HttpLogger.log(Info,"head %s", url.url());
-            this->accept = acceptMime;
+            this->accept = acceptMime==nullptr ? ACCEPT_ALL : acceptMime;
             return process(T_HEAD, url, nullptr, data, len);
         }
 
@@ -98,10 +106,47 @@ class HttpRequest{
         // the full chunk!
         virtual int readln(uint8_t* str, int len, bool incl_nl=true){
             if (reply_header.isChunked()){
-                return chunk_reader.readln(*client_ptr, str, len);
+                return chunk_reader.readln(*client_ptr, str, len, incl_nl);
             } else {
                 return chunk_reader.readlnInternal(*client_ptr, str, len, incl_nl);
             }
+        }
+
+        /// Reads the data of the reply: waits for the data if necessary and returns 0 at the end
+        virtual int readBody(uint8_t* str, int len){
+            unsigned long start = millis();
+            while (true){
+                int result = 0;
+                if (reply_header.isChunked()){
+                    if (chunk_reader.isEnd()) return 0;
+                    result = chunk_reader.read(*client_ptr, str, len);
+                    if (result<=0 && !chunk_reader.isEnd() && client_ptr->available()<=0 && !client_ptr->connected()){
+                        HttpLogger.log(Warning,"readBody: the connection was closed before the end");
+                        return 0;
+                    }
+                } else {
+                    if (body_open==0) return 0;
+                    if (client_ptr->available()>0){
+                        int max_len = body_open>0 && body_open<len ? body_open : len;
+                        result = client_ptr->read(str, max_len);
+                    } else if (!client_ptr->connected()){
+                        return 0;
+                    }
+                    if (result>0 && body_open>0) body_open -= result;
+                }
+                if (result>0) return result;
+                if (millis()-start >= timeout){
+                    HttpLogger.log(Warning,"readBody: timeout");
+                    return 0;
+                }
+                delay(1);
+            }
+        }
+
+        /// Defines the maximum time in ms to wait for the reply
+        virtual void setTimeout(unsigned long timeoutMs){
+            timeout = timeoutMs;
+            reply_header.setTimeout(timeoutMs);
         }
 
         // provides the head information of the reply
@@ -126,74 +171,125 @@ class HttpRequest{
         }
    
     protected:
-        WiFiClientSecure default_client;
+        WiFiClientSecure default_client; // for https
+        WiFiClient default_client_http;
+        bool is_default_client = false;
+        bool is_request_sent = false;
         Client *client_ptr;
+        Str host_header; // host of the url with optional port
+        long body_open = -1; // remaining length or -1 if undefined
+        unsigned long timeout = HttpIOTimeout;
         Url url;
         HttpRequestHeader request_header;
         HttpReplyHeader reply_header;
         HttpChunkReader chunk_reader{reply_header};
-        const char *agent = nullptr;
-        const char *host_name=nullptr;
-        const char *connection = CON_CLOSE;
-        const char *accept = ACCEPT_ALL;
-        const char *accept_encoding = nullptr;
+        Str agent;
+        Str host_name;
+        Str connection{CON_CLOSE};
+        const char *accept = ACCEPT_ALL; // only valid for the actual request
+        Str accept_encoding;
 
         const char* str(const char* in){
             return in==nullptr ? "" : in;
         }
 
+        // the final reply will follow: after 101 the connection is used for another protocol
+        static bool isInterim(int status){
+            return status>=100 && status<200 && status!=101;
+        }
+
+        // provides the host: the port is only added if it is not the default of the protocol
+        Str hostHeader(Url &url){
+            Str result(url.host());
+            if (result.indexOf(':')>=0){
+                // IPv6 address
+                result.insert(0, "[");
+                result += "]";
+            }
+            const char* protocol = str(url.protocol());
+            bool is_default = (url.port()==80 && strcmp(protocol,"http")==0)
+                || (url.port()==443 && strcmp(protocol,"https")==0) || url.port()<=0;
+            if (!is_default){
+                result += ":";
+                result += url.port();
+            }
+            return result;
+        }
+
         // opens a connection to the indicated host
         virtual int connect(const char *ip, uint16_t port) {
-            HttpLogger.log(Info,"connect %s", ip);
+            HttpLogger.log(Info,"connect %s", str(ip));
             return this->client_ptr->connect(ip, port);
         }
 
         // sends request and reads the reply_header from the server
         virtual int process(TinyMethodID action, Url &url, const char* mime, const char *data, int len=-1){
-            if (!connected()){
-                char msg[1024];
-                sprintf(msg, "connecting to host %s port %d", url.host(), url.port());
-                HttpLogger.log(Info,"process %s", msg);
+            // After a request the server closes the connection (unless we use keep-alive); there
+            // might also be some unprocessed data or the new url could be on a different server
+            bool is_same_host = strcmp(str(host_header.c_str()), hostHeader(url).c_str())==0;
+            if (is_request_sent && (!is_same_host || !connection.equalsIgnoreCase(CON_KEEP_ALIVE))){
+                client_ptr->stop();
+            }
+            is_request_sent = true;
+            host_header = hostHeader(url);
 
+            if (!connected()){
+                if (is_default_client){
+                    bool is_http = StrView(url.protocol()).equals("http");
+                    client_ptr = is_http ? (Client*)&default_client_http : (Client*)&default_client;
+                }
+                HttpLogger.log(Info,"connecting to host %s port %d", str(url.host()), url.port());
                 connect(url.host(), url.port());
-                if (host_name==nullptr){
-                    host_name = url.host();
+                if (!connected()){
+                    HttpLogger.log(Error,"could not connect to %s", str(url.host()));
+                    reply_header.clear();
+                    reply_header.setValues(0, "");
+                    body_open = 0;
+                    return 0;
                 }
             }
             request_header.setValues(action, url.path());
-            if (len==-1 && data!=nullptr){
-                len = strlen(data);
+            if (data!=nullptr){
+                if (len<0) len = strlen(data);
                 request_header.put(CONTENT_LENGTH, len);
             }
-            if (host_name!=nullptr){
-                request_header.put(HOST_C, host_name);    
-            }            
-            if (agent!=nullptr) {
-                request_header.put(USER_AGENT, agent);
+            request_header.put(HOST_C, (host_name.isEmpty() ? host_header : host_name).c_str());    
+            if (!agent.isEmpty()) {
+                request_header.put(USER_AGENT, agent.c_str());
             }
-            if(accept_encoding!=nullptr){
-                request_header.put(ACCEPT_ENCODING, accept_encoding);
+            if (!accept_encoding.isEmpty()){
+                request_header.put(ACCEPT_ENCODING, accept_encoding.c_str());
             }
             if (mime!=nullptr){
                 request_header.put(CONTENT_TYPE, mime);
             }
 
-            request_header.put(CONNECTION, connection);
+            request_header.put(CONNECTION, connection.isEmpty() ? CON_CLOSE : connection.c_str());
             request_header.put(ACCEPT, accept);
+            accept = ACCEPT_ALL;
             
             request_header.write(*client_ptr);
 
-            if (len>0){
+            if (data!=nullptr && len>0){
                 HttpLogger.log(Info,"process - writing data");
-                client_ptr->write((const uint8_t*)data,len);
+                writeAll(*client_ptr, (const uint8_t*)data, len);
             }
 
-            reply_header.read(*client_ptr);
+            // ignore interim replies: e.g. 100 Continue
+            do {
+                reply_header.read(*client_ptr);
+            } while (isInterim(reply_header.statusCode()));
 
-            // if we use chunked tranfer we need to read the first chunked length
-            if (reply_header.isChunked()){
+            const char* content_length = reply_header.get(CONTENT_LENGTH);
+            body_open = content_length!=nullptr ? atol(content_length) : -1;
+            if (action==T_HEAD || reply_header.statusCode()==204 || reply_header.statusCode()==304){
+                // the reply has no data
+                body_open = 0;
+                chunk_reader.end();
+            } else if (reply_header.isChunked()){
+                // if we use chunked tranfer we need to read the first chunked length
                 chunk_reader.open(*client_ptr);
-            };
+            }
 
             return reply_header.statusCode();
         }

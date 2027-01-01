@@ -4,13 +4,15 @@
 
 #include <string>
 
-/// Client which reads from the string input and writes to the string output
+/**
+ * @brief Client which reads from the string input and writes to the string output
+ */
 class MemoryClient : public Client {
  public:
   MemoryClient(const std::string& in = "") : input(in) { setTimeout(10); }
 
-  int connect(IPAddress, uint16_t) override { return 1; }
-  int connect(const char*, uint16_t) override { return 1; }
+  int connect(IPAddress, uint16_t) override { return online = true; }
+  int connect(const char*, uint16_t) override { return online = true; }
   size_t write(uint8_t c) override {
     output += (char)c;
     return 1;
@@ -30,9 +32,9 @@ class MemoryClient : public Client {
   }
   int peek() override { return available() > 0 ? (uint8_t)input[pos] : -1; }
   void flush() override {}
-  void stop() override {}
-  uint8_t connected() override { return true; }
-  operator bool() override { return true; }
+  void stop() override { online = false; }
+  uint8_t connected() override { return online; }
+  operator bool() override { return online; }
 
   /// input which has not been consumed yet
   std::string rest() { return input.substr(pos); }
@@ -40,4 +42,5 @@ class MemoryClient : public Client {
   std::string input;
   std::string output;
   size_t pos = 0;
+  bool online = true;
 };

@@ -13,6 +13,11 @@
 #include "HttpServer.h"
 #include "HttpExtensions.h"
 
+// The desktop build uses a different port, because 80 is reserved
+#ifndef HTTP_PORT
+#define HTTP_PORT 80
+#endif
+
 // I was using the AudioKit to test: It has quite some strange SD pin setup
 #define PIN_AUDIO_KIT_SD_CARD_CS 13
 #define PIN_AUDIO_KIT_SD_CARD_MISO 2
@@ -30,11 +35,15 @@ void setup() {
     HttpLogger.begin(Serial, Info);
 
     // If you use custom pins for the CD drive: Comment out if you use the standard pins
+#ifdef ESP32
     SPI.begin(PIN_AUDIO_KIT_SD_CARD_CLK, PIN_AUDIO_KIT_SD_CARD_MISO, PIN_AUDIO_KIT_SD_CARD_MOSI, PIN_AUDIO_KIT_SD_CARD_CS);
+#else
+    SPI.begin();
+#endif
 
     server.rewrite("/","/music/mp3");
     server.addExtension(sdMp3);
-    server.begin(80, ssid, password);
+    server.begin(HTTP_PORT, ssid, password);
     HttpLogger.log(Info,"server was started...");
 
 }

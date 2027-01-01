@@ -9,6 +9,11 @@
 #include "AudioLibs/AudioKit.h"
 #include "HttpServer.h"
 
+// The desktop build uses a different port, because 80 is reserved
+#ifndef HTTP_PORT
+#define HTTP_PORT 80
+#endif
+
 AudioKitStream i2s; // final output of decoded stream
 EncodedAudioStream dec(&i2s, new MP3DecoderHelix()); // Decoding stream
 StreamCopy copier;
@@ -35,7 +40,7 @@ void setup() {
   };
 
   server.on("/play", T_POST, playMP3);
-  server.begin(80, ssid, password);
+  server.begin(HTTP_PORT, ssid, password);
   HttpLogger.log(tinyhttp::Info, "server was started...");
 }
 

@@ -12,6 +12,11 @@
 
 #include "HttpServer.h"
 
+// The desktop build uses a different port, because 80 is reserved
+#ifndef HTTP_PORT
+#define HTTP_PORT 80
+#endif
+
 const char* ssid = "SSID";
 const char* password = "PASSWORD";
 WiFiServer wifi;
@@ -57,7 +62,7 @@ void setup() {
     server.on("/count",T_GET, countLambda);
     server.on("/moved", T_GET, indexUrl);
 
-    server.begin(80, ssid, password);
+    server.begin(HTTP_PORT, ssid, password);
     
 }
 

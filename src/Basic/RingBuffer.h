@@ -2,24 +2,33 @@
 
 #include "stddef.h"
 #include "stdint.h"
+#include "Basic/Vector.h"
 
 namespace tinyhttp {
 
 /**
  * @brief Implementation of a Simple Circular Buffer. Instead of comparing the position of the read
  * and write pointer in order to figure out if we still have characters available or space left to
- * write we keep track of the actual length which is easier to follow.
+ * write we keep track of the actual length which is easier to follow. The memory is managed by a
+ * Vector.
  */
 
 class RingBuffer {
     public:
         RingBuffer(int size=512){
-            max_len = size;
-            buffer = new char[size];
+            buffer.resize(size);
         }
 
-        ~RingBuffer(){
-            delete buffer;
+        RingBuffer(const RingBuffer&) = delete;
+        RingBuffer& operator=(const RingBuffer&) = delete;
+
+        // move assignment: we just exchange the data
+        RingBuffer& operator=(RingBuffer&& in){
+            buffer.swap(in.buffer);
+            int tmp = actual_len; actual_len = in.actual_len; in.actual_len = tmp;
+            tmp = actual_read_pos; actual_read_pos = in.actual_read_pos; in.actual_read_pos = tmp;
+            tmp = actual_write_pos; actual_write_pos = in.actual_write_pos; in.actual_write_pos = tmp;
+            return *this;
         }
 
         // available to read
@@ -28,7 +37,7 @@ class RingBuffer {
         }
 
         int availableToWrite() {
-            return max_len - actual_len;
+            return buffer.size() - actual_len;
         }
 
         // reads a single character and makes it availble on the buffer
@@ -39,7 +48,7 @@ class RingBuffer {
                 actual_len--;    
             }
             // wrap to the start 
-            if (actual_read_pos>=max_len){
+            if (actual_read_pos>=buffer.size()){
                 actual_read_pos = 0;
             }
             return result;
@@ -48,8 +57,8 @@ class RingBuffer {
         int read(uint8_t *str, int len){
             for (int j=0;j<len;j++){
                 int current = read();
-                if (current==0){
-                    return j-1;
+                if (current<0){
+                    return j;
                 }
                 str[j] = current;
             }
@@ -61,20 +70,21 @@ class RingBuffer {
         int peek() {
             int result = -1;
             if (actual_len>0){
-                result = buffer[actual_read_pos];
+                result = (uint8_t) buffer[actual_read_pos];
             }
             return result;
         };
 
         size_t write(uint8_t ch) {
             int result = 0;
-            if (actual_len<max_len){
+            if (actual_len<buffer.size()){
                 buffer[actual_write_pos] = ch;
                 actual_write_pos++;
                 actual_len++;
-                if (actual_write_pos>=max_len) {
+                if (actual_write_pos>=buffer.size()) {
                      actual_write_pos = 0;
                 } 
+                result = 1;
             }
             return result;
         }
@@ -92,8 +102,7 @@ class RingBuffer {
 
  
     protected:
-        char* buffer;
-        int max_len;
+        Vector<char> buffer{0};
         int actual_len = 0;
         int actual_read_pos = 0;
         int actual_write_pos = 0;

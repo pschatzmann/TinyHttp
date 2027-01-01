@@ -29,10 +29,20 @@ class HttpChunkReader : public HttpLineReader {
             HttpLogger.log(Debug,"HttpChunkReader %s", "open");
             has_ended = false;
             readChunkLen(client);
-
         }
 
-        // reads a block of data from the chunks
+        /// Marks the data as completely processed
+        void end(){
+            open_chunk_len = 0;
+            has_ended = true;
+        }
+
+        /// Returns true if all chunks have been processed
+        bool isEnd(){
+            return has_ended;
+        }
+
+        // reads a block of data from the chunks: returns 0 if no data is available (yet)
         virtual int read(Client &client, uint8_t* str, int len) {
             HttpLogger.log(Debug,"HttpChunkReader %s", "read");
             if (has_ended && open_chunk_len==0) return 0;
@@ -40,6 +50,7 @@ class HttpChunkReader : public HttpLineReader {
             // read the chunk data - but not more then available
             int read_max = len < open_chunk_len ? len : open_chunk_len;
             int len_processed = client.read(str, read_max);
+            if (len_processed<=0) return 0;
             // update current unprocessed chunk
             open_chunk_len -= len_processed;
 
@@ -57,9 +68,22 @@ class HttpChunkReader : public HttpLineReader {
             HttpLogger.log(Debug,"HttpChunkReader %s", "readln");
             if (has_ended && open_chunk_len==0) return 0;
 
-            int read_max = len < open_chunk_len ? len : open_chunk_len;
-            int len_processed = readlnInternal(client, str, read_max, incl_nl);
-            open_chunk_len -= len_processed;
+            // we stop at the end of the line, of the chunk or if the string is full
+            int len_processed = 0;
+            int stored = 0;
+            while (open_chunk_len>0 && stored<len-1){
+                int c = client.read();
+                if (c==-1){
+                    if (waitForData(client, FirstCharTimeout)) continue;
+                    break;
+                }
+                open_chunk_len--;
+                len_processed++;
+                if (c!='\n' || incl_nl) str[stored++] = c;
+                if (c=='\n') break;
+            }
+            if (!incl_nl && stored>0 && str[stored-1]=='\r') stored--;
+            str[stored] = 0;
 
             // the chunks are terminated by a final CRLF
             if (open_chunk_len<=0){
@@ -82,15 +106,17 @@ class HttpChunkReader : public HttpLineReader {
     protected:
         int open_chunk_len;
         bool has_ended=false;
-        HttpReplyHeader *http_heaer_ptr; 
+        HttpReplyHeader *http_heaer_ptr=nullptr; 
 
 
         void removeCRLF(Client &client){
             HttpLogger.log(Debug,"HttpChunkReader %s", "removeCRLF");
-            // remove traling CR LF from data
+            // remove traling CR LF from data: it might be in the next network packet
+            waitForData(client, FirstCharTimeout);
             if (client.peek()=='\r'){
                 HttpLogger.log(Debug,"HttpChunkReader %s", "removeCR");
                 client.read();
+                waitForData(client, FirstCharTimeout);
             }
             if (client.peek()=='\n'){
                 HttpLogger.log(Debug,"HttpChunkReader %s", "removeLF");
@@ -105,19 +131,23 @@ class HttpChunkReader : public HttpLineReader {
             uint8_t len_str[51];
             readlnInternal(client, len_str, 50, false);
             HttpLogger.log(Debug,"HttpChunkReader::readChunkLen %s", (const char*)len_str);
-            HttpLogger.log(Debug,"\n");
-            open_chunk_len = strtol((char*)len_str, nullptr, 16);
+            char* end = nullptr;
+            open_chunk_len = strtol((char*)len_str, &end, 16);
+            if (end==(char*)len_str || open_chunk_len<0){
+                HttpLogger.log(Error,"HttpChunkReader: invalid chunk length '%s'", (const char*)len_str);
+            }
 
-            char msg[40];
-            sprintf(msg, "chunk_len: %d",open_chunk_len);
-            HttpLogger.log(Debug,"HttpChunkReader::readChunkLen->%s", msg);
+            HttpLogger.log(Debug,"HttpChunkReader::readChunkLen->%d", open_chunk_len);
 
-            if (open_chunk_len==0){
+            if (open_chunk_len<=0){
+                open_chunk_len = 0;
                 has_ended = true;
                 HttpLogger.log(Debug,"HttpChunkReader::readChunkLen %s", "last chunk received");
                 // processing of additinal final headers after the chunk end
                 if (http_heaer_ptr!=nullptr){
                      http_heaer_ptr->readExt(client);
+                } else {
+                    while (readlnInternal(client, len_str, 50, false)>0 && len_str[0]!=0);
                 }
             }
         }

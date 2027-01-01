@@ -1,6 +1,6 @@
 #pragma once
 #include <stddef.h>
-#include <cassert>
+#include <assert.h>
 
 namespace tinyhttp {
 
@@ -13,6 +13,9 @@ namespace tinyhttp {
 template <class T> 
 class List {
     public:
+        /**
+         * @brief Entry of the list with the links to its neighbors
+         */
         struct Node {
             Node* next = nullptr;
             Node* prior = nullptr;
@@ -21,6 +24,9 @@ class List {
             Node() = default;
         };
 
+        /**
+         * @brief Bidirectional iterator for the List class
+         */
         class Iterator {
             public:
                 Iterator(Node*node){
@@ -34,7 +40,9 @@ class List {
                     return *this;
                 }
                 inline Iterator operator++(int) {
-                    return ++*this;
+                    Iterator result(*this);
+                    ++*this;
+                    return result;
                 }
                 inline Iterator operator--() {
                     if (node->prior!=nullptr){
@@ -44,7 +52,9 @@ class List {
                     return *this;
                 }
                 inline Iterator operator--(int) {
-                    return --*this;
+                    Iterator result(*this);
+                    --*this;
+                    return result;
                 }
                 inline Iterator operator+(int offset) {
                     return getIteratorAtOffset(offset);
@@ -97,29 +107,36 @@ class List {
         /// Default constructor
         List() { link(); };
         /// copy constructor
-        List(const List&ref) = default;
+        List(const List&ref) {
+            link();
+            copyFrom(ref);
+        }
+        /// copy assignment
+        List& operator=(const List&ref) {
+            if (this!=&ref){
+                clear();
+                copyFrom(ref);
+            }
+            return *this;
+        }
+        ~List() {
+            clear();
+        }
         /// Constructor using array
         template<size_t N>
         List(const T (&a)[N]) {
             link();
-            for(int i = 0; i < N; ++i) 
+            for(size_t i = 0; i < N; ++i) 
   	    	    push_back(a[i]);
      	}
 
         
         bool swap(List<T>&ref){
-            List<T> tmp(*this);
-            validate();
-
-            first = ref.first;
-            last = ref.last;
-            record_count = ref.record_count;
-
-            ref.first = tmp.first;
-            ref.last = tmp.last;
-            ref.record_count = tmp.record_count;
-
-            validate();
+            Node *tmp_first = first.next;
+            Node *tmp_last = last.prior;
+            size_t tmp_count = record_count;
+            takeNodes(ref.first.next, ref.last.prior, ref.record_count);
+            ref.takeNodes(tmp_first, tmp_last, tmp_count);
             return true;
         }
 
@@ -157,7 +174,10 @@ class List {
             return true;
         }
 
+        /// inserts the data before the indicated position
         bool insert(Iterator it, const T& data){
+            // there is no valid position before rend()
+            if (it.get_node()==nullptr || it.get_node()->prior==nullptr) return false;
             Node *node = new Node();
             if (node==nullptr) return false;
             node->data = data;
@@ -266,6 +286,16 @@ class List {
             return it;
         }
 
+        /// Provides the first entry: the list must not be empty
+        T &front() {
+            return firstDataNode()->data;
+        }
+
+        /// Provides the last entry: the list must not be empty
+        T &back() {
+            return lastDataNode()->data;
+        }
+
         size_t size() {
             return record_count;
         }
@@ -313,10 +343,26 @@ class List {
         void validate() {
             assert(first.next!=nullptr);
             assert(last.prior!=nullptr);
-            if (empty()){
-                assert(first.next = &last);
-                assert(last.prior = &first);
+            assert(!empty() || (first.next == &last && last.prior == &first));
+        }
+
+        void copyFrom(const List&ref){
+            for (Node *node = ref.first.next; node != &ref.last; node = node->next){
+                push_back(node->data);
             }
+        }
+
+        // replaces the content with the indicated nodes of another list
+        void takeNodes(Node *from, Node *to, size_t count){
+            record_count = count;
+            if (count==0){
+                link();
+                return;
+            }
+            first.next = from;
+            from->prior = &first;
+            last.prior = to;
+            to->next = &last;
         }
 
 };

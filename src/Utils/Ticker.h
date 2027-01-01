@@ -6,102 +6,111 @@
 
 namespace tinyhttp {
 
-/// Information for each scheduled ticker request
+/**
+ * @brief Information for each scheduled ticker request
+ */
 struct TickerEntry {
-    long repeatMs;
-    long startMs= -1l; 
-    long endMs = -1l;
-    void(*callback)(void*);
-    void *ctx;
-    int id;
+    // all times are in ms and calculated with 32 bits, so that an overflow of millis() has no impact
+    uint32_t refTime = 0;   // start of the waiting time
+    uint32_t waitMs = 0;    // we execute the callback when this time has passed
+    uint32_t repeatMs = 0;
+    uint32_t endMs = 0;
+    bool hasEnd = false;
+    void(*callback)(void*) = nullptr;
+    void *ctx = nullptr;
+    int id = 0;
+    bool active = true;
 };
 
 const long UNDEFINED_SCHEDULE = -1;
-List<TickerEntry*> ticker_entries;
-int TickerId;
 
 /**
  * @brief A Simple Ticker which executes a callback function in defined
- * intervalls.
+ * intervalls. The callback can schedule and stop entries.
  * 
  */
 class Ticker {
 
     public:
-        Ticker(int cleanupSchedule=60000){
-            schedule(cleanupSchedule,cleanup);
-        }
+        /// The parameter is not used any more: finished entries are removed by doLoop()
+        Ticker(int cleanupSchedule=60000){}
 
-        ~Ticker(){
-            stopAll();
-            ticker_entries.clear();
-        }
+        virtual ~Ticker() = default;
 
-         /// Schedule and starts the execution of the callback
+        /// Schedule and starts the execution of the callback: startMs and endMs are absolute times which
+        /// are based on millis()
         int schedule(long repeatMs, void(*callback)(void*), long startMs= UNDEFINED_SCHEDULE, long endMs = UNDEFINED_SCHEDULE, void* ctx = nullptr ) {
-            long now = millis();
-            TickerEntry *entry = new TickerEntry();
-            entry->repeatMs = repeatMs;
-            entry->startMs = startMs != UNDEFINED_SCHEDULE ? startMs : now;
-            entry->endMs = endMs != UNDEFINED_SCHEDULE ? endMs : UNDEFINED_SCHEDULE;
-            entry->callback = callback;
-            entry->ctx = ctx;
-            entry->id = TickerId++;
-            ticker_entries.push_back(entry);
-            return entry->id;
+            TickerEntry entry;
+            entry.refTime = now();
+            entry.repeatMs = repeatMs > 0 ? repeatMs : 0;
+            // a start in the past (and 0) is executed immediately
+            if (startMs != UNDEFINED_SCHEDULE && startMs != 0){
+                int32_t wait = (int32_t)((uint32_t)startMs - entry.refTime);
+                entry.waitMs = wait > 0 ? wait : 0;
+            }
+            entry.hasEnd = endMs != UNDEFINED_SCHEDULE;
+            entry.endMs = (uint32_t)endMs;
+            entry.callback = callback;
+            entry.ctx = ctx;
+            entry.id = next_id++;
+            entries.push_back(entry);
+            return entry.id;
         }
 
-        /// stops the execution of the callback by setting the end time;
+        /// stops the execution of the callback
         void stop(int id){
-            for(auto it = ticker_entries.begin(); it != ticker_entries.end(); ++it) {
-                TickerEntry *entry = *it;
-                if (entry!=nullptr && entry->id==id){
-                    entry->endMs = millis();
+            for(auto it = entries.begin(); it != entries.end(); ++it) {
+                if ((*it).id==id){
+                    (*it).active = false;
                     return;
                 }
             }
         }
 
-         /// stops the execution of the callback by setting the end time;
+        /// stops the execution of all callbacks
         void stopAll(){
-            for(auto it = ticker_entries.begin(); it != ticker_entries.end(); ++it) {
-                TickerEntry *entry = *it;
-                entry->endMs = millis();
+            for(auto it = entries.begin(); it != entries.end(); ++it) {
+                (*it).active = false;
             }
         }
-
 
         /// please call this method in your loop()
         void doLoop() {
-            long now = millis();
-            for(auto it = ticker_entries.begin(); it != ticker_entries.end(); ++it) {
-                TickerEntry *entry = *it;
-                if (now >= entry->startMs 
-                && (entry->endMs >= now || entry->endMs==UNDEFINED_SCHEDULE)){
-                    // execute callback
-                    entry->callback(entry->ctx);
+            // it might be called by a callback
+            loop_depth++;
+            uint32_t time = now();
+            for(auto it = entries.begin(); it != entries.end(); ++it) {
+                TickerEntry &entry = *it;
+                if (entry.active && entry.hasEnd && (int32_t)(time - entry.endMs) > 0){
+                    entry.active = false;
+                }
+                if (entry.active && time - entry.refTime >= entry.waitMs){
                     // reschedule to new time
-                    entry->startMs = now + entry->repeatMs;
+                    entry.refTime = time;
+                    entry.waitMs = entry.repeatMs;
+                    // execute callback
+                    if (entry.callback!=nullptr) entry.callback(entry.ctx);
                 } 
             }
+            loop_depth--;
+            if (loop_depth==0) cleanup();
         }
 
     protected:
+        List<TickerEntry> entries;
+        int next_id = 0;
+        int loop_depth = 0;
 
-        // protected methods
-        static void cleanup(void*) {
-            HttpLogger.log(Info,"Ticker %s","cleanup");
-            long count=0;
-            long now = millis();
-            for (int pos=ticker_entries.size()-1; pos>=0; pos--) {
-                TickerEntry *entry = ticker_entries[pos];
-                if (entry->endMs != UNDEFINED_SCHEDULE && entry->endMs < now ){
-                    ticker_entries.erase(ticker_entries.begin()+pos);
-                    count++;
-                }
+        /// Provides the actual time in ms
+        virtual uint32_t now() {
+            return millis();
+        }
+
+        /// Removes the finished entries
+        void cleanup() {
+            for (int pos=(int)entries.size()-1; pos>=0; pos--) {
+                if (!entries[pos].active) entries.erase(entries.begin()+pos);
             }
-
-            HttpLogger.log(Info,"Ticker cleaned up %d ticker_entries", count);
         }
 
 };

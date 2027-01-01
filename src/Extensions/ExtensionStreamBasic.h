@@ -15,16 +15,21 @@ namespace tinyhttp {
 
 class ExtensionStreamBasic : public Extension  {
     friend class ExtensionStream;
+    friend class ExtensionMusicFileStream;
     public:
         /// Default Constructor
         ExtensionStreamBasic( const char* url,  HttpStreamedOutput &out, TinyMethodID method=T_GET){
             HttpLogger.log(Info,"ExtensionStreamBasic");
-            this->url = url;
-            this->method = method;
+            hl.setPath(url);
+            hl.method = method;
             this->out = &out;
         }
 
-        /// Defines a standard reply header
+        ExtensionStreamBasic(const ExtensionStreamBasic&) = delete;
+        ExtensionStreamBasic& operator=(const ExtensionStreamBasic&) = delete;
+
+        /// Defines a standard reply header: it is sent to each new client. The string must be valid as long
+        /// as the extension is used
         void setReplyHeader(StrView &header){
             hl.header = &header;
         }
@@ -36,33 +41,25 @@ class ExtensionStreamBasic : public Extension  {
                 HttpReplyHeader reply_header;
                 ExtensionStreamBasic *ext = static_cast<ExtensionStreamBasic*>(hl->context[0]);
                 HttpStreamedOutput *out = ext->getOutput();
-                if (out==nullptr){
-                    HttpLogger.log(Error,"ExtensionStreamBasic %s","out must not be null");
-                    return;
-                }
-                HttpLogger.log(Error,"mime",out->mime());
+                HttpLogger.log(Debug,"mime: %s",out->mime());
 
                 reply_header.setValues(200, "OK");
                 reply_header.put(TRANSFER_ENCODING,CHUNKED);
                 reply_header.put(CONTENT_TYPE,out->mime());
-                reply_header.put(CONNECTION,CON_KEEP_ALIVE);
+                reply_header.put(CONNECTION,CON_CLOSE);
                 reply_header.write(server_ptr->client());
-
-                out->open(server_ptr->client());
 
                 // if a replay header is defined we write it out
                 if (hl->header!=nullptr){
-                    HttpLogger.log(Info,"ExtensionStreamBasic %s","writing content header");
-                    out->write((uint8_t*)hl->header->c_str(), hl->header->length());
+                    out->open(server_ptr->client(), (const uint8_t*)hl->header->c_str(), hl->header->length());
+                } else {
+                    out->open(server_ptr->client());
                 }
-                
             };
      
             // register new handler
             hl.context[0] = this;
-            hl.path = url;
             hl.fn = lambda;
-            hl.method = method;
             server->addHandler(&hl);
         }
 
@@ -73,46 +70,32 @@ class ExtensionStreamBasic : public Extension  {
 
         // checks if we have any active clients for the id
         bool isOpen(){
-            return out!=nullptr && out->isOpen();
+            return out->isOpen();
         }
 
         // closes the ouptut
         void close(){
-            if (out!=nullptr)
-                out->close();
+            out->close();
         }
 
         // write the content to the ouptut
         int write(uint8_t *content, int len){
-            int result = 0;
-            if (out!=nullptr)
-                result = out->write(content, len);
-            return result;
+            return out->write(content, len);
         }
 
-        // writes a line 
+        // writes a string 
         int print(const char* str){
-            int result = 0;
-            if (out!=nullptr){
-                int len = strlen(str);
-                result = out->write((uint8_t*)str, len);
-            }
-            return result;
+            return out->print(str);
         }
 
-        // writes a line which terminates with a html line break
+        // writes a line which terminates with a line break
         int println(const char* str){
-            int result = 0;
-            if (out!=nullptr)
-                result = out->println(str);
-            return result;
+            return out->println(str);
         }
 
     protected:
-        TinyMethodID method;
         HttpStreamedOutput *out = nullptr;
         HttpRequestHandlerLine hl{1};
-        const char* url = nullptr;
 
         void doLoop() override {
             // get the actual client_ptr
