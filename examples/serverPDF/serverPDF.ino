@@ -9,7 +9,7 @@
  * 
  */
 
-#include "HttpServer.h"
+#include "TinyHttp.h"
 #include "TinyPDF.h"
 
 // The desktop build uses a different port, because 80 is reserved

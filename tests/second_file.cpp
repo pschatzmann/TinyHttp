@@ -2,9 +2,9 @@
 // do not define any global variables or functions which are not inline
 #include <Arduino.h>
 
-#include "HttpServer.h"
-#include "HttpExtensions.h"
-#include "Basic/SDStack.h"
-#include "Utils/WebCopy.h"
+#include "TinyHttp.h"
+#include "TinyHttp/HttpExtensions.h"
+#include "TinyHttp/Basic/SDStack.h"
+#include "TinyHttp/Utils/WebCopy.h"
 
 HttpLoggerClass* loggerOfSecondFile() { return &HttpLogger; }

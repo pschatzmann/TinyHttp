@@ -6,9 +6,9 @@
 #include <string>
 #include <thread>
 
-#include "HttpServer.h"
-#include "HttpExtensions.h"
-#include "Utils/WebCopy.h"
+#include "TinyHttp.h"
+#include "TinyHttp/HttpExtensions.h"
+#include "TinyHttp/Utils/WebCopy.h"
 #include "MemoryClient.h"
 #include "NetUtils.h"
 #include "TestUtils.h"

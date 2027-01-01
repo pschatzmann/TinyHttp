@@ -1,8 +1,8 @@
 #pragma once
 
 #include "Arduino.h"
-#include "Basic/List.h"
-#include "Server/HttpLogger.h"
+#include "TinyHttp/Basic/List.h"
+#include "TinyHttp/Server/HttpLogger.h"
 
 namespace tinyhttp {
 

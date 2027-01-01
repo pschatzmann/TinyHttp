@@ -9,7 +9,7 @@
 #include <SPI.h>
 #include <Ethernet.h>   // network libraries must be included before TinyHttp
 #define TINYHTTP_NO_WIFI // we do not need any WiFi
-#include "HttpServer.h"
+#include "TinyHttp.h"
 
 // The desktop build uses a different port, because 80 is reserved
 #ifndef HTTP_PORT

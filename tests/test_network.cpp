@@ -5,8 +5,8 @@
 
 #include <string>
 
-#include "HttpServer.h"
-#include "HttpExtensions.h"
+#include "TinyHttp.h"
+#include "TinyHttp/HttpExtensions.h"
 #include "NetUtils.h"
 #include "TestUtils.h"
 

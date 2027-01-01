@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Extensions/Extension.h"
-#include "Basic/Str.h"
-#include "Server/HttpLogger.h"
+#include "TinyHttp/Extensions/Extension.h"
+#include "TinyHttp/Basic/Str.h"
+#include "TinyHttp/Server/HttpLogger.h"
 #include <SPI.h>
 #include <SD.h>
 

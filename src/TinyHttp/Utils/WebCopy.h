@@ -3,14 +3,14 @@
 #include <Arduino.h>
 #include <SPI.h>
 #include <SD.h>
-#include "Client/HttpRequest.h"
-#include "Utils/MimeResolver.h"
-#include "Server/HttpLogger.h"
-#include "Utils/SDFileNameMgr.h"
-#include "Server/Url.h"
-#include "Utils/UrlExtractor.h"
-#include "Basic/SDStack.h"
-#include "Basic/Vector.h"
+#include "TinyHttp/Client/HttpRequest.h"
+#include "TinyHttp/Utils/MimeResolver.h"
+#include "TinyHttp/Server/HttpLogger.h"
+#include "TinyHttp/Utils/SDFileNameMgr.h"
+#include "TinyHttp/Server/Url.h"
+#include "TinyHttp/Utils/UrlExtractor.h"
+#include "TinyHttp/Basic/SDStack.h"
+#include "TinyHttp/Basic/Vector.h"
 
 namespace tinyhttp {
 

@@ -2,7 +2,7 @@
 
 #include <Arduino.h>
 #include "Client.h"
-#include "Server/HttpLogger.h"
+#include "TinyHttp/Server/HttpLogger.h"
 
 /**
  * Selection of the WiFi library: on the ESP32, ESP8266, Raspberry Pi Pico (W) and on the desktop it is included

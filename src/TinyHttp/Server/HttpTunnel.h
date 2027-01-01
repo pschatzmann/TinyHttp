@@ -1,6 +1,6 @@
 #pragma once
-#include "Server/Url.h"
-#include "Client/HttpRequest.h"
+#include "TinyHttp/Server/Url.h"
+#include "TinyHttp/Client/HttpRequest.h"
 
 namespace tinyhttp {
 

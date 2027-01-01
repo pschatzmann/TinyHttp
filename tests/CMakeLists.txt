@@ -6,7 +6,7 @@
 option(TINYHTTP_SANITIZE "Build the tests with the address and undefined behavior sanitizers" ON)
 
 # Each file is a separate program
-foreach(name strings containers url protocol ticker memory client_server extensions network performance)
+foreach(name strings containers url protocol ticker memory client_server extensions network websocket performance)
   add_executable(test_${name} test_${name}.cpp)
   target_link_libraries(test_${name} PRIVATE tinyhttp_library arduino_emulator)
   if(name STREQUAL performance)
@@ -44,6 +44,7 @@ foreach(header ${headers})
   add_compile_test(header/${header} ${PROJECT_SOURCE_DIR}/src/${header})
 endforeach()
 # The library must be usable without any WiFi
-foreach(header HttpServer.h HttpRequest.h HttpExtensions.h)
+foreach(header TinyHttp.h TinyHttp/HttpRequest.h TinyHttp/HttpWebSocketClient.h TinyHttp/HttpExtensions.h)
   add_compile_test(no_wifi/${header} ${PROJECT_SOURCE_DIR}/src/${header} -DTINYHTTP_NO_WIFI)
 endforeach()
+add_compile_test(no_using_namespace ${CMAKE_CURRENT_SOURCE_DIR}/no_using_namespace.cpp)

@@ -10,7 +10,7 @@
  * @copyright Copyright (c) 2022
  * 
  */
-#include "HttpServer.h"
+#include "TinyHttp.h"
 #include "ArduinoJson.h"
 #ifdef ESP32
 #include <ESPmDNS.h>

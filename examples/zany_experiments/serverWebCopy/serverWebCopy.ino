@@ -12,9 +12,9 @@
 
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
-#include "HttpServer.h"
-#include "Extensions/ExtensionSD.h"
-#include "Utils/WebCopy.h"
+#include "TinyHttp.h"
+#include "TinyHttp/Extensions/ExtensionSD.h"
+#include "TinyHttp/Utils/WebCopy.h"
 
 // The desktop build uses a different port, because 80 is reserved
 #ifndef HTTP_PORT

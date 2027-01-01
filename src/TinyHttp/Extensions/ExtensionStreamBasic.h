@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Server/HttpStreamedOutput.h"
-#include "Server/HttpServer.h"
+#include "TinyHttp/Server/HttpStreamedOutput.h"
+#include "TinyHttp/Server/HttpServer.h"
 #include "Client.h"
 
 namespace tinyhttp {

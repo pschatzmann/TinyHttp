@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Server/HttpHeader.h"
-#include "Server/HttpLineReader.h"
-#include "Server/HttpLogger.h"
+#include "TinyHttp/Server/HttpHeader.h"
+#include "TinyHttp/Server/HttpLineReader.h"
+#include "TinyHttp/Server/HttpLogger.h"
 
 namespace tinyhttp {
 

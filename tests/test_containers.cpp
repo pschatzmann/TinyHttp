@@ -2,9 +2,9 @@
 #include <Arduino.h>
 #include <assert.h>
 #include <string.h>
-#include "Basic/List.h"
-#include "Basic/RingBuffer.h"
-#include "Basic/Vector.h"
+#include "TinyHttp/Basic/List.h"
+#include "TinyHttp/Basic/RingBuffer.h"
+#include "TinyHttp/Basic/Vector.h"
 #include "TestUtils.h"
 
 TEST(vector_push_and_pop) {

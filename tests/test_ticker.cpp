@@ -1,6 +1,6 @@
 // Tests for the Ticker
 #include <Arduino.h>
-#include "Utils/Ticker.h"
+#include "TinyHttp/Utils/Ticker.h"
 #include "TestUtils.h"
 
 using namespace tinyhttp;

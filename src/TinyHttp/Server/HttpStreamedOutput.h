@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Server/HttpNetwork.h"
-#include "Server/HttpChunkWriter.h"
+#include "TinyHttp/Server/HttpNetwork.h"
+#include "TinyHttp/Server/HttpChunkWriter.h"
 
 namespace tinyhttp {
 

@@ -10,7 +10,7 @@
  * 
  */
 
-#include "HttpServer.h"
+#include "TinyHttp.h"
 
 Ticker ticker;
 

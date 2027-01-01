@@ -1,10 +1,10 @@
 #pragma once
 
-#include "Extensions/ExtensionSDBase.h"
-#include "Server/HttpServer.h"
-#include "Extensions/ExtensionStreamBasic.h"
-#include "Server/HttpStreamedMultiOutput.h"
-#include "Basic/Vector.h"
+#include "TinyHttp/Extensions/ExtensionSDBase.h"
+#include "TinyHttp/Server/HttpServer.h"
+#include "TinyHttp/Extensions/ExtensionStreamBasic.h"
+#include "TinyHttp/Server/HttpStreamedMultiOutput.h"
+#include "TinyHttp/Basic/Vector.h"
 
 namespace tinyhttp {
 

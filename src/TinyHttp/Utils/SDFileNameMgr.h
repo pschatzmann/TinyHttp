@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Basic/Str.h"
-#include "Server/HttpCommon.h"
-#include "Utils/MimeResolver.h"
+#include "TinyHttp/Basic/Str.h"
+#include "TinyHttp/Server/HttpCommon.h"
+#include "TinyHttp/Utils/MimeResolver.h"
 
 namespace tinyhttp {
 

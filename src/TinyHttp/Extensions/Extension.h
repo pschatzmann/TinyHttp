@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Basic/List.h"
+#include "TinyHttp/Basic/List.h"
 
 namespace tinyhttp {
 
@@ -25,17 +25,23 @@ class Extension {
         Extension& operator=(const Extension&) { return *this; }
 
         virtual ~Extension() {
-            while (!registrations.empty()){
-                Registration registration = registrations.back();
-                registrations.pop_back();
-                registration.remove(registration.server, this);
-            }
+            unregister();
         }
 
         virtual void open(HttpServer *server) {}
     
     protected:
         virtual void doLoop() {}
+
+        /// Removes the extension from all servers: call this in the destructor of your subclass if the server must
+        /// not use it any more while its data is released
+        void unregister() {
+            while (!registrations.empty()){
+                Registration registration = registrations.back();
+                registrations.pop_back();
+                registration.remove(registration.server, this);
+            }
+        }
 
     private:
         /**

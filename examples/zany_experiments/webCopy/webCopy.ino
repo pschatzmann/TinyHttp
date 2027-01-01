@@ -1,5 +1,6 @@
 #include <WiFi.h>
-#include "Utils/WebCopy.h"
+#include "TinyHttp.h"
+#include "TinyHttp/Utils/WebCopy.h"
 #include "WiFiClientSecure.h"
 
 using namespace tinyhttp;

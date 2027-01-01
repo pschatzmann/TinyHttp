@@ -1,39 +1,35 @@
-# TinyHttp (Media) Server
+# TinyHttp
 
 [![Arduino Library](https://img.shields.io/badge/Arduino-Library-blue.svg)](https://www.arduino.cc/reference/en/libraries/)
 [![CMake](https://img.shields.io/badge/CMake-Supported-blue.svg)](https://github.com/pschatzmann/TinyHttp/blob/main/CMakeLists.txt)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
-There is a good choice of different Http Server implementations for Arduino. Somehow however I was always fighting with some restrictions: E.g the server was crashing because it was running out of memory.
+TinyHttp is a header-only HTTP and WebSocket library for Arduino. It provides a server and a client, and works on microcontrollers with WiFi or Ethernet as well as on the desktop.
 
-So I decided to to investigate if it is possible to achieve the following goals:
+## Why another Library?
 
-- Serving of a potentially __unbounded amount of data__ 
-- __concurrent__ handling of __multiple requests__.
-- Support for __Extensions__ to add additional functionality
+There are many HTTP servers for Arduino, but I kept running into the same restriction: they ran out of memory and crashed as soon as the replies got bigger.
 
-In my alternative design I try to split the processing up into many small pieces: So instead of sending a single big reply we can use the chunked http transfer encoding to feed many clients with small replies.  
+TinyHttp avoids this by splitting the work into many small pieces. A reply does not need to fit into memory, because it can be sent in small chunks, and open streams are fed to several clients in turn. So you can serve
 
-This should resolve also the memory restrictions for good because we do not have any upper totoal limit for the reply any more! 
+- __data of any size__, e.g. big files from an SD card or endless audio streams
+- __several clients at the same time__, e.g. to send the same log or music to all open browsers
 
-The basic HttpServer class just provides the functionality to
+Everything which goes beyond the basic functionality is provided by __extensions__: you only use what you need, and you can add your own.
 
-- receive / interpret requests
-- define rewrites
-- register reply handlers (callbacks)
-- register extensions
-- provide replies 
-- forward to URL
-- tunnel to URL
+## Features
 
-I also added a small http client implementation by re-using the same functionality which was needed for the Server.
-
-This is a header only library, which works with WiFi and Ethernet.
+- __Server__: request handlers for strings, streams and callbacks, url rewriting, redirects and tunnels to other servers
+- __Client__: GET, POST, PUT, DELETE and HEAD requests with http and https
+- __WebSockets__: server and client
+- __Extensions__: serve files from SD, stream data, music or log messages to the browser, or run the server in a separate ESP32 task. You can also write your own.
+- __Any network library__: WiFi on ESP32, ESP8266, Raspberry Pi Pico W and Arduino boards, or Ethernet
 
 ## Documentation
 
 - [Server](https://github.com/pschatzmann/TinyHttp/wiki/Server): basic example, network start and logging
 - [Client](https://github.com/pschatzmann/TinyHttp/wiki/Client): execute http requests
+- [WebSockets](https://github.com/pschatzmann/TinyHttp/wiki/WebSockets): server and client
 - [Extensions](https://github.com/pschatzmann/TinyHttp/wiki/Extensions): streaming, logging, music and files from SD
 - [Network Libraries](https://github.com/pschatzmann/TinyHttp/wiki/Network-Libraries): supported boards, WiFi and Ethernet
 - [Forms and Webservices](https://github.com/pschatzmann/TinyHttp/wiki/Forms-and-Webservices)

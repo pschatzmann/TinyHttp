@@ -5,8 +5,8 @@
 
 #include <utility>
 
-#include "HttpServer.h"
-#include "Basic/RingBuffer.h"
+#include "TinyHttp.h"
+#include "TinyHttp/Basic/RingBuffer.h"
 #include "TestUtils.h"
 
 TEST(str_move_constructor) {

@@ -2,7 +2,7 @@
 
 #include <string.h>
 #include "Client.h"
-#include "Server/HttpStreamUtils.h"
+#include "TinyHttp/Server/HttpStreamUtils.h"
 
 namespace tinyhttp {
 

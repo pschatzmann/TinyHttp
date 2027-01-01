@@ -19,7 +19,7 @@ if(NOT arduinojson_POPULATED)
 endif()
 
 foreach(example
-    client httpForm server serverEthernet serverLog serverMP3 serverPDF serverSD serverStream serverWithTask ticker
+    client server serverEthernet serverHttpForm serverLog serverMP3 serverPDF serverSD serverStream serverWithTask ticker webSocketClient webSocketServer
     webservice/webservice webservice/webservice-ext webservice/webservice-html
     webservice/webservice-html-dns webservice/webservice-html-tunnel
     zany_experiments/serverWebCopy zany_experiments/webCopy)

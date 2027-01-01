@@ -1,19 +1,19 @@
 #pragma once
 
 #include <stdlib.h> 
-#include "Basic/List.h"
-#include "Basic/Vector.h"
+#include "TinyHttp/Basic/List.h"
+#include "TinyHttp/Basic/Vector.h"
 #include "Server.h"
 #include "Client.h"
-#include "Server/HttpHeader.h"
-#include "Server/HttpRequestHandlerLine.h"
-#include "Server/HttpRequestRewrite.h"
-#include "Extensions/Extension.h"
-#include "Server/HttpChunkWriter.h"
-#include "Server/HttpBufferedStream.h"
-#include "Server/HttpTunnel.h"
-#include "Server/HttpLock.h"
-#include "Server/HttpNetwork.h"
+#include "TinyHttp/Server/HttpHeader.h"
+#include "TinyHttp/Server/HttpRequestHandlerLine.h"
+#include "TinyHttp/Server/HttpRequestRewrite.h"
+#include "TinyHttp/Extensions/Extension.h"
+#include "TinyHttp/Server/HttpChunkWriter.h"
+#include "TinyHttp/Server/HttpBufferedStream.h"
+#include "TinyHttp/Server/HttpTunnel.h"
+#include "TinyHttp/Server/HttpLock.h"
+#include "TinyHttp/Server/HttpNetwork.h"
 
 
 namespace tinyhttp {

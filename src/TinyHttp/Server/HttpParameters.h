@@ -1,9 +1,9 @@
 #pragma once
-#include "Basic/Str.h"
-#include "Basic/List.h"
-#include "Basic/Vector.h"
-#include "Server/HttpLogger.h"
-#include "Server/HttpStreamUtils.h"
+#include "TinyHttp/Basic/Str.h"
+#include "TinyHttp/Basic/List.h"
+#include "TinyHttp/Basic/Vector.h"
+#include "TinyHttp/Server/HttpLogger.h"
+#include "TinyHttp/Server/HttpStreamUtils.h"
 #include "Stream.h"
 #include <string.h>
 

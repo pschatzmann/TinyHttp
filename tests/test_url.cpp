@@ -1,10 +1,10 @@
 // Tests for Url, UrlExtractor and MimeResolver
 #include <Arduino.h>
-#include "Basic/Str.h"
-#include "Server/Url.h"
-#include "Utils/MimeResolver.h"
-#include "Utils/SDFileNameMgr.h"
-#include "Utils/UrlExtractor.h"
+#include "TinyHttp/Basic/Str.h"
+#include "TinyHttp/Server/Url.h"
+#include "TinyHttp/Utils/MimeResolver.h"
+#include "TinyHttp/Utils/SDFileNameMgr.h"
+#include "TinyHttp/Utils/UrlExtractor.h"
 #include "TestUtils.h"
 
 using namespace tinyhttp;

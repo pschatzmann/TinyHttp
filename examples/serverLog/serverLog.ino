@@ -9,8 +9,8 @@
  * 
  */
 
-#include "HttpServer.h"
-#include "HttpExtensions.h"
+#include "TinyHttp.h"
+#include "TinyHttp/HttpExtensions.h"
 
 // The desktop build uses a different port, because 80 is reserved
 #ifndef HTTP_PORT

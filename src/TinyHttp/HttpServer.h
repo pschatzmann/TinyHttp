@@ -1,9 +1,7 @@
 #pragma once
 #define TINY_HTTP_SERVER 1
-#include "Server/HttpServer.h"
-#include "Client/HttpRequest.h"
-#include "Server/HttpParameters.h"
-#include "Utils/Ticker.h"
-#include "Utils/UrlExtractor.h"
-
-using namespace tinyhttp;
+#include "TinyHttp/Server/HttpServer.h"
+#include "TinyHttp/Client/HttpRequest.h"
+#include "TinyHttp/Server/HttpParameters.h"
+#include "TinyHttp/Utils/Ticker.h"
+#include "TinyHttp/Utils/UrlExtractor.h"

@@ -1,13 +1,14 @@
 #pragma once
-#include "Extensions/ExtensionStream.h"
-#include "Extensions/ExtensionLoggingStream.h"
+#include "TinyHttp/Extensions/ExtensionStream.h"
+#include "TinyHttp/Extensions/ExtensionLoggingStream.h"
+#include "TinyHttp/Extensions/ExtensionWebSocket.h"
 
 #ifndef TINYHTTP_NO_SD
-#include "Extensions/ExtensionSD.h"
-#include "Extensions/ExtensionSDStreamed.h"
-#include "Extensions/ExtensionMusicFileStream.h"
+#include "TinyHttp/Extensions/ExtensionSD.h"
+#include "TinyHttp/Extensions/ExtensionSDStreamed.h"
+#include "TinyHttp/Extensions/ExtensionMusicFileStream.h"
 #endif
 
 #ifdef ESP32
-#include "Extensions/ExtensionESPTask.h"
+#include "TinyHttp/Extensions/ExtensionESPTask.h"
 #endif

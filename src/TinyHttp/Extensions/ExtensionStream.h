@@ -1,12 +1,12 @@
 #pragma once
 
 #include "Stream.h"
-#include "Extensions/Extension.h"
-#include "Server/HttpLock.h"
-#include "Server/HttpStreamedMultiOutput.h"
-#include "Extensions/ExtensionStreamBasic.h"
-#include "Basic/RingBuffer.h"
-#include "Basic/Vector.h"
+#include "TinyHttp/Extensions/Extension.h"
+#include "TinyHttp/Server/HttpLock.h"
+#include "TinyHttp/Server/HttpStreamedMultiOutput.h"
+#include "TinyHttp/Extensions/ExtensionStreamBasic.h"
+#include "TinyHttp/Basic/RingBuffer.h"
+#include "TinyHttp/Basic/Vector.h"
 
 namespace tinyhttp {
 

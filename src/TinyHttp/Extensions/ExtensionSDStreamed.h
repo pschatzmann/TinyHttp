@@ -1,9 +1,9 @@
 #pragma once
 
-#include "Extensions/ExtensionSDBase.h"
-#include "Server/HttpServer.h"
-#include "Server/HttpStreamCopy.h"
-#include "Utils/MimeResolver.h"
+#include "TinyHttp/Extensions/ExtensionSDBase.h"
+#include "TinyHttp/Server/HttpServer.h"
+#include "TinyHttp/Server/HttpStreamCopy.h"
+#include "TinyHttp/Utils/MimeResolver.h"
 
 namespace tinyhttp {
 

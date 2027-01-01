@@ -7,7 +7,7 @@
 #include "AudioTools.h"
 #include "AudioCodecs/CodecMP3Helix.h"
 #include "AudioLibs/AudioKit.h"
-#include "HttpServer.h"
+#include "TinyHttp.h"
 
 // The desktop build uses a different port, because 80 is reserved
 #ifndef HTTP_PORT

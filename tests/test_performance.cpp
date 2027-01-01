@@ -12,7 +12,7 @@
 #include <string>
 #include <thread>
 
-#include "HttpServer.h"
+#include "TinyHttp.h"
 #include "MemoryClient.h"
 #include "NetUtils.h"
 #include "TestUtils.h"

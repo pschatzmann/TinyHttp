@@ -5,7 +5,7 @@
  * @copyright Copyright (c) 2027
  */
 
-#include "HttpRequest.h"
+#include "TinyHttp.h"
 
 const char* ssid = "SSID";
 const char* password = "PASSWORD";

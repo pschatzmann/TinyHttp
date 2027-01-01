@@ -3,8 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "Client.h"
-#include "Server/HttpLogger.h"
-#include "Server/HttpStreamUtils.h"
+#include "TinyHttp/Server/HttpLogger.h"
+#include "TinyHttp/Server/HttpStreamUtils.h"
 
 namespace tinyhttp {
 

@@ -8,7 +8,7 @@
  * @copyright Copyright (c) 2022
  * 
  */
-#include "HttpServer.h"
+#include "TinyHttp.h"
 #include "ArduinoJson.h"
 
 // The desktop build uses a different port, because 80 is reserved

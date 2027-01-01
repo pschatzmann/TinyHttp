@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Basic/Str.h"
-#include "Basic/Vector.h"
-#include "Server/HttpHeader.h"
+#include "TinyHttp/Basic/Str.h"
+#include "TinyHttp/Basic/Vector.h"
+#include "TinyHttp/Server/HttpHeader.h"
 
 namespace tinyhttp {
 

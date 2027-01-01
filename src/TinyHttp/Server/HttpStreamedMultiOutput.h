@@ -1,11 +1,11 @@
 #pragma once
 
-#include "Server/HttpChunkWriter.h"
-#include "Server/HttpLock.h"
-#include "Server/HttpStreamedOutput.h"
-#include "Server/HttpNetwork.h"
-#include "Basic/List.h"
-#include "Basic/Str.h"
+#include "TinyHttp/Server/HttpChunkWriter.h"
+#include "TinyHttp/Server/HttpLock.h"
+#include "TinyHttp/Server/HttpStreamedOutput.h"
+#include "TinyHttp/Server/HttpNetwork.h"
+#include "TinyHttp/Basic/List.h"
+#include "TinyHttp/Basic/Str.h"
 
 namespace tinyhttp {
 

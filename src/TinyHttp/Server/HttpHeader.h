@@ -1,12 +1,12 @@
 #pragma once
 
 #include "Client.h"
-#include "Basic/Str.h"
-#include "Basic/List.h"
-#include "Basic/Vector.h"
-#include "Server/Url.h"
-#include "Server/HttpLogger.h" 
-#include "Server/HttpLineReader.h" 
+#include "TinyHttp/Basic/Str.h"
+#include "TinyHttp/Basic/List.h"
+#include "TinyHttp/Basic/Vector.h"
+#include "TinyHttp/Server/Url.h"
+#include "TinyHttp/Server/HttpLogger.h" 
+#include "TinyHttp/Server/HttpLineReader.h" 
 
 namespace tinyhttp {
 
@@ -34,6 +34,12 @@ static const char* const HOST_C = "Host";
 static const char* const ACCEPT_ENCODING = "Accept-Encoding";
 static const char* const IDENTITY = "identity";
 static const char* const LOCATION = "Location";
+static const char* const UPGRADE = "Upgrade";
+static const char* const WEBSOCKET = "websocket";
+static const char* const SEC_WEBSOCKET_KEY = "Sec-WebSocket-Key";
+static const char* const SEC_WEBSOCKET_ACCEPT = "Sec-WebSocket-Accept";
+static const char* const SEC_WEBSOCKET_VERSION = "Sec-WebSocket-Version";
+static const char* const SEC_WEBSOCKET_PROTOCOL = "Sec-WebSocket-Protocol";
 
 
 /**
@@ -136,6 +142,26 @@ class HttpHeader {
                 }
             }
             return nullptr;
+        }
+
+        /// Checks if the header line with the key contains the value: it might be a comma separated list
+        bool contains(const char* key, const char* value){
+            return listContains(get(key), value);
+        }
+
+        /// Checks if a comma separated list contains the value: upper and lower case is not relevant
+        static bool listContains(const char* list, const char* value) {
+            if (list==nullptr || value==nullptr) return false;
+            size_t value_len = strlen(value);
+            while (*list!=0) {
+                while (*list==' ' || *list=='\t' || *list==',') list++;
+                size_t len = strcspn(list, ",");
+                size_t end = len;
+                while (end>0 && (list[end-1]==' ' || list[end-1]=='\t')) end--;
+                if (end==value_len && end>0 && isSame(list, value, end)) return true;
+                list += len;
+            }
+            return false;
         }
 
         // reads a single header line: returns 0 if there was no data
@@ -293,6 +319,13 @@ class HttpHeader {
         Vector<char> line_buffer{0};
         bool is_first_line_cut_off = false;
         const char* CRLF = "\r\n";
+
+        static bool isSame(const char* a, const char* b, size_t len) {
+            for (size_t j=0;j<len;j++) {
+                if (tolower((unsigned char)a[j])!=tolower((unsigned char)b[j])) return false;
+            }
+            return true;
+        }
 
         static bool isBlank(char c){
             return c==' ' || c=='\t';

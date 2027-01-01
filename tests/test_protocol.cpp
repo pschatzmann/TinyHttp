@@ -1,7 +1,7 @@
 // Tests for the http protocol classes which are using a Client in memory
 #include "MemoryClient.h"
 #include <assert.h>
-#include "HttpServer.h"
+#include "TinyHttp.h"
 #include "TestUtils.h"
 
 TEST(line_reader) {

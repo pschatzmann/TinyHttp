@@ -1,7 +1,7 @@
 // Tests for StrView and Str
 #include <Arduino.h>
 #include <math.h>
-#include "Basic/Str.h"
+#include "TinyHttp/Basic/Str.h"
 #include "TestUtils.h"
 
 using namespace tinyhttp;

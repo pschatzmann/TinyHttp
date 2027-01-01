@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Basic/StrView.h"
-#include "Basic/Vector.h"
+#include "TinyHttp/Basic/StrView.h"
+#include "TinyHttp/Basic/Vector.h"
 
 namespace tinyhttp {
 

@@ -10,13 +10,13 @@
 #include <thread>
 #include <vector>
 
-#include "HttpServer.h"
-#include "Extensions/ExtensionLoggingStream.h"
-#include "Extensions/ExtensionSD.h"
-#include "Extensions/ExtensionSDStreamed.h"
-#include "Extensions/ExtensionMusicFileStream.h"
-#include "Basic/SDStack.h"
-#include "Utils/WebCopy.h"
+#include "TinyHttp.h"
+#include "TinyHttp/Extensions/ExtensionLoggingStream.h"
+#include "TinyHttp/Extensions/ExtensionSD.h"
+#include "TinyHttp/Extensions/ExtensionSDStreamed.h"
+#include "TinyHttp/Extensions/ExtensionMusicFileStream.h"
+#include "TinyHttp/Basic/SDStack.h"
+#include "TinyHttp/Utils/WebCopy.h"
 #include "MemoryClient.h"
 #include "NetUtils.h"
 #include "TestUtils.h"

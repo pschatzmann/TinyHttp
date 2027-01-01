@@ -1,9 +1,9 @@
 #pragma once
 
-#include "Server/HttpHeader.h" 
+#include "TinyHttp/Server/HttpHeader.h" 
 #include "Client.h"
-#include "Client/HttpChunkReader.h"
-#include "Server/HttpNetwork.h"
+#include "TinyHttp/Client/HttpChunkReader.h"
+#include "TinyHttp/Server/HttpNetwork.h"
 
 namespace tinyhttp {
 
@@ -156,6 +156,12 @@ class HttpRequest{
         // provides the head information of the reply
         virtual HttpReplyHeader &reply(){
             return reply_header;
+        }
+
+        /// Provides the header of the next request: e.g. to add an Authorization with put(). The added lines are
+        /// only used once
+        HttpRequestHeader &header(){
+            return request_header;
         }
 
         virtual void setAgent(const char* agent){
