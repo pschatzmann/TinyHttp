@@ -29,6 +29,10 @@ jobs:
       - name: Generate Doxygen Documentation
         run: doxygen Doxyfile
 
+      # the html pages of the webservice examples: https://pschatzmann.github.io/TinyHttp/app/...
+      - name: Add Example Pages
+        run: cp -r docs/app docs/html/app
+
       - name: Create .nojekyll
         run: touch docs/html/.nojekyll
 

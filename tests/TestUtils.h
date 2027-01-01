@@ -107,16 +107,18 @@ inline void checkStr(const char* file, int line, const char* expr,
 #define CHECK_NO_LEAK(fn) fn()
 #endif
 
-/// Executes a single test in a new process: returns true on success
+/// Executes a single test in a new process: returns true on success. We restart the program,
+/// because the emulator has already started threads: a lock which is used by one of them at the
+/// time of the fork would never be released in the new process.
 inline bool runTest(const TestCase& test) {
   fflush(stdout);
+  setenv("TEST_CHILD", test.name, 1);
   pid_t pid = fork();
   if (pid == 0) {
     alarm(TEST_TIMEOUT);
     dup2(1, 2);  // keep the sequence of the messages
-    test.fn();
-    fflush(stdout);
-    _exit(testFailures() == 0 ? 0 : 1);
+    execl("/proc/self/exe", "test", (char*)nullptr);
+    _exit(2);
   }
   int status = 0;
   if (pid < 0 || waitpid(pid, &status, 0) != pid) return false;
@@ -131,6 +133,16 @@ inline bool runTest(const TestCase& test) {
 }
 
 inline int runTests() {
+  // we are the new process for a single test
+  const char* child = getenv("TEST_CHILD");
+  if (child != nullptr) {
+    for (auto& test : testCases()) {
+      if (strcmp(child, test.name) == 0) test.fn();
+    }
+    fflush(stdout);
+    _exit(testFailures() == 0 ? 0 : 1);
+  }
+
   const char* only = getenv("TEST_NAME");
   std::vector<const char*> failed;
   int count = 0;
