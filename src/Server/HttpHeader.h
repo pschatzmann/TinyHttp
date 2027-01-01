@@ -1,6 +1,5 @@
 #pragma once
 
-#include "WiFi.h"
 #include "Client.h"
 #include "Basic/Str.h"
 #include "Basic/List.h"

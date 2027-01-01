@@ -2,8 +2,8 @@
 
 #include "Server/HttpHeader.h" 
 #include "Client.h"
-#include "Server/HttpChunkReader.h"
-#include <WiFiClientSecure.h>
+#include "Client/HttpChunkReader.h"
+#include "Server/HttpNetwork.h"
 
 namespace tinyhttp {
 
@@ -13,6 +13,7 @@ namespace tinyhttp {
  * 
  * The functionality is based on the Arduino Client class.
  *
+ * On the platforms with WiFi you can use the default client: otherwise you need to provide one, e.g. an EthernetClient.
  * Please note that the default client does not check the certificate of a https server. If you need this, provide
  * your own client: e.g. a WiFiClientSecure for which you have called setCACert().
  */
@@ -21,9 +22,12 @@ class HttpRequest{
     public:
         HttpRequest() {
             HttpLogger.log(Info,"HttpRequest");
-            default_client.setInsecure();
-            setClient(default_client);
+#ifdef TINYHTTP_CLIENT
+            default_client = HttpConnection::create<TINYHTTP_CLIENT_SECURE>();
+            default_client_http = HttpConnection::create<TINYHTTP_CLIENT>();
+            setClient(default_client.client());
             is_default_client = true;
+#endif
         }
 
         HttpRequest(Client &client){
@@ -51,19 +55,19 @@ class HttpRequest{
         }
 
         virtual bool connected(){
-            return client_ptr->connected();
+            return client_ptr!=nullptr && client_ptr->connected();
         } 
 
         virtual int available() {
             if (reply_header.isChunked()){
                 return chunk_reader.available();
             }
-            return client_ptr->available();
+            return client_ptr==nullptr ? 0 : client_ptr->available();
         }
 
         virtual void stop(){
             HttpLogger.log(Info,"stop");
-            client_ptr->stop();
+            if (client_ptr!=nullptr) client_ptr->stop();
         }
 
         virtual int post(Url &url, const char* mime, const char *data, int len=-1){
@@ -98,7 +102,7 @@ class HttpRequest{
             if (reply_header.isChunked()){
                 return chunk_reader.read(*client_ptr, str, len);
             } else {
-                return client_ptr->read(str, len);
+                return client_ptr==nullptr ? 0 : client_ptr->read(str, len);
             }
         }
 
@@ -171,11 +175,11 @@ class HttpRequest{
         }
    
     protected:
-        WiFiClientSecure default_client; // for https
-        WiFiClient default_client_http;
+        HttpConnection default_client; // for https
+        HttpConnection default_client_http;
         bool is_default_client = false;
         bool is_request_sent = false;
-        Client *client_ptr;
+        Client *client_ptr = nullptr;
         Str host_header; // host of the url with optional port
         long body_open = -1; // remaining length or -1 if undefined
         unsigned long timeout = HttpIOTimeout;
@@ -226,6 +230,11 @@ class HttpRequest{
         virtual int process(TinyMethodID action, Url &url, const char* mime, const char *data, int len=-1){
             // After a request the server closes the connection (unless we use keep-alive); there
             // might also be some unprocessed data or the new url could be on a different server
+            if (client_ptr==nullptr){
+                HttpLogger.log(Error,"HttpRequest: call setClient() to define the client");
+                body_open = 0;
+                return 0;
+            }
             bool is_same_host = strcmp(str(host_header.c_str()), hostHeader(url).c_str())==0;
             if (is_request_sent && (!is_same_host || !connection.equalsIgnoreCase(CON_KEEP_ALIVE))){
                 client_ptr->stop();
@@ -236,7 +245,7 @@ class HttpRequest{
             if (!connected()){
                 if (is_default_client){
                     bool is_http = StrView(url.protocol()).equals("http");
-                    client_ptr = is_http ? (Client*)&default_client_http : (Client*)&default_client;
+                    client_ptr = is_http ? &default_client_http.client() : &default_client.client();
                 }
                 HttpLogger.log(Info,"connecting to host %s port %d", str(url.host()), url.port());
                 connect(url.host(), url.port());

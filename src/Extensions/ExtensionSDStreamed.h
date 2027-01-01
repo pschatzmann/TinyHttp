@@ -88,7 +88,7 @@ class ExtensionSDStreamed : public ExtensionSDBase {
                 server_ptr->replyChunked(resolver.getMime(file_name.c_str()), 200);
 
                 // setup incremental reply chunks
-                out->copy = new HttpStreamCopy(out->file, server_ptr->client());
+                out->copy = new HttpStreamCopy(out->file, server_ptr->connection());
                 output.push_back(out);
             } else {
                 delete out;

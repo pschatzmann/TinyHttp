@@ -19,10 +19,10 @@ if(NOT arduinojson_POPULATED)
 endif()
 
 foreach(example
-    httpForm server serverLog serverMP3 serverPDF serverSD serverStream serverWithTask ticker
+    client httpForm server serverEthernet serverLog serverMP3 serverPDF serverSD serverStream serverWithTask ticker
     webservice/webservice webservice/webservice-ext webservice/webservice-html
     webservice/webservice-html-dns webservice/webservice-html-tunnel
-    zany_experiments/client zany_experiments/serverWebCopy zany_experiments/webCopy)
+    zany_experiments/serverWebCopy zany_experiments/webCopy)
   get_filename_component(sketch ${example} NAME)
   arduino_sketch(example_${sketch} ${CMAKE_CURRENT_SOURCE_DIR}/${example}/${sketch}.ino
                  LIBRARIES tinyhttp_library

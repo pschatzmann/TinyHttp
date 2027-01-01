@@ -51,9 +51,9 @@ class ExtensionStreamBasic : public Extension  {
 
                 // if a replay header is defined we write it out
                 if (hl->header!=nullptr){
-                    out->open(server_ptr->client(), (const uint8_t*)hl->header->c_str(), hl->header->length());
+                    out->open(server_ptr->connection(), (const uint8_t*)hl->header->c_str(), hl->header->length());
                 } else {
-                    out->open(server_ptr->client());
+                    out->open(server_ptr->connection());
                 }
             };
      

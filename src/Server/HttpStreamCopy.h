@@ -2,6 +2,7 @@
 
 #include "Basic/Vector.h"
 #include "Server/HttpChunkWriter.h"
+#include "Server/HttpNetwork.h"
 
 namespace tinyhttp {
 
@@ -10,13 +11,13 @@ namespace tinyhttp {
  * In the loop we can simply provide individual small chunks
  * until we are done.
  * 
- * We work on a copy of the WiFiClient. The input stream must be valid until
+ * We work on a copy of the connection: see HttpServer::connection(). The input stream must be valid until
  * the processing is finished.
  */
 
 class HttpStreamCopy {
     public:
-        HttpStreamCopy(Stream &input, WiFiClient &client, int outputSize=215) : client(client) {
+        HttpStreamCopy(Stream &input, const HttpConnection &client, int outputSize=215) : client(client) {
             this->is_open=true;
             this->input_ptr = &input;
             this->buffer.resize(outputSize);
@@ -48,7 +49,7 @@ class HttpStreamCopy {
     protected:
         HttpChunkWriter writer;
         Stream *input_ptr;
-        WiFiClient client;
+        HttpConnection client;
         Vector<char> buffer{0};
         bool is_open;
 

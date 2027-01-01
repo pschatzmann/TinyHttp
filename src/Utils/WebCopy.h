@@ -3,7 +3,7 @@
 #include <Arduino.h>
 #include <SPI.h>
 #include <SD.h>
-#include "Server/HttpRequest.h"
+#include "Client/HttpRequest.h"
 #include "Utils/MimeResolver.h"
 #include "Server/HttpLogger.h"
 #include "Utils/SDFileNameMgr.h"

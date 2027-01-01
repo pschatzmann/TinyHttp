@@ -13,7 +13,7 @@
 #include "Server/HttpBufferedStream.h"
 #include "Server/HttpTunnel.h"
 #include "Server/HttpLock.h"
-#include <WiFi.h>
+#include "Server/HttpNetwork.h"
 
 
 namespace tinyhttp {
@@ -21,13 +21,17 @@ namespace tinyhttp {
 /**
  * @brief A Simple Header only implementation of Http Server that allows the registration of callback
  * functions. This is based on the Arduino Server class.
- * 
+ *
+ * You can use the server object of any network library: e.g. a WiFiServer or an EthernetServer. If its begin()
+ * method does not support a port, you need to define it in the constructor of the server object.
  */
 class HttpServer {
     public:
-        HttpServer(WiFiServer &server_ptr, int bufferSize=1024){
+        /// The server object must be valid as long as the HttpServer is used
+        template <class ServerT>
+        HttpServer(ServerT &server, int bufferSize=1024){
             HttpLogger.log(Info,"HttpServer");
-            this->server_ptr = &server_ptr;
+            this->server_ptr = new HttpNetworkServerT<ServerT>(server);
             this->buffer_size = bufferSize;
             this->buffer.resize(bufferSize);
         }
@@ -40,17 +44,21 @@ class HttpServer {
             for (auto it = handler_collection.begin(); it != handler_collection.end(); ++it){
                 if ((*it).is_owned) delete (*it).line;
             }
+            delete server_ptr;
         }
 
+        HttpServer(HttpServer&) = delete;
         HttpServer(const HttpServer&) = delete;
         HttpServer& operator=(const HttpServer&) = delete;
 
+#ifdef TINYHTTP_WIFI
         /// Starts the server on the indicated port - calls WiFi.begin(ssid, password);
         bool begin(int port, const char* ssid, const char* password){
             this->port = port;
             login(ssid, password);
             return begin(port);
         }
+#endif
 
         /// Starts the server on the indicated port
         bool begin(int port){
@@ -63,6 +71,7 @@ class HttpServer {
             return true;
         }
 
+#ifdef TINYHTTP_WIFI
         /// Starts the Wifi connection
         void login(const char* ssid, const char* password){
             if (WiFi.status() != WL_CONNECTED && ssid!=nullptr && password!=nullptr){
@@ -82,11 +91,20 @@ class HttpServer {
             }
         }
 
-        /// Provides the local ip address
+#endif
+
+        /// Defines the local ip address: this is needed if you do not use WiFi, e.g. setLocalIP(Ethernet.localIP())
+        void setLocalIP(IPAddress address) {
+            local_ip = address;
+            is_local_ip_defined = true;
+        }
+
+        /// Provides the local ip address: by default this is the address of the WiFi
         IPAddress &localIP() {
-            static IPAddress address;
-            address = WiFi.localIP();
-            return address;
+#ifdef TINYHTTP_WIFI
+            if (!is_local_ip_defined) local_ip = WiFi.localIP();
+#endif
+            return local_ip;
         }
 
         /// stops the server_ptr
@@ -98,9 +116,7 @@ class HttpServer {
                 pending_clients.front().client.stop();
                 pending_clients.pop_front();
             }
-#ifdef ESP32
             server_ptr->end();
-#endif
             buffer.clear();
             buffer.shrink_to_fit();
         }
@@ -264,10 +280,10 @@ class HttpServer {
             while (inputStream.available()){
                 int len = inputStream.readBytes(buffer.data(), buffer_size);
                 // stop at the end of the data or if the client is gone
-                if (len<=0 || chunk_writer.writeChunk(*client_ptr,(const char*)buffer.data(), len)!=len) break;
+                if (len<=0 || chunk_writer.writeChunk(client(),(const char*)buffer.data(), len)!=len) break;
             }
             // final chunk
-            chunk_writer.writeEnd(*client_ptr);
+            chunk_writer.writeEnd(client());
             endClient();
         }
 
@@ -333,7 +349,7 @@ class HttpServer {
             reply_header.put(CONTENT_TYPE,contentType);
             reply_header.put(CONNECTION,CON_CLOSE);
             reply_header.write(this->client());
-            HttpBufferedStream out(*client_ptr, buffer.data(), buffer_size);
+            HttpBufferedStream out(client(), buffer.data(), buffer_size);
             callback(out);
             out.flush();
             //inputStream.close();
@@ -394,14 +410,14 @@ class HttpServer {
         /// closes the connection to the current client_ptr
         void endClient() {
             HttpLogger.log(Info,"HttpServer %s","endClient");
-            //client_ptr->flush();
-            if (client_ptr!=nullptr) client_ptr->stop();
+            //client().flush();
+            if (connection_ptr!=nullptr) connection_ptr->stop();
         }
 
         /// print a CR LF
         void crlf() {
-            client_ptr->print("\r\n");
-            //client_ptr->flush();
+            client().print("\r\n");
+            //client().flush();
         }
 
         /// registers an extension: its handlers are removed when the extension is destroyed
@@ -465,15 +481,15 @@ class HttpServer {
                 // it might have been stopped by another task
                 if (!is_active) return;
                 acceptClient();
-                WiFiClient client;
+                HttpConnection client;
                 if (nextClient(client)) {
                     HttpLogger.log(Info,"copy: hasClient");
-                    client_ptr = &client;
+                    connection_ptr = &client;
                     // process the new client with standard functionality
                     processRequest();
                     // process doLoop of all registed (and opened) extension_collection 
                     processExtensions();
-                    client_ptr = nullptr;
+                    connection_ptr = nullptr;
                 } else {
                     // the open streams need to be processed also if there is no new client
                     processExtensions();
@@ -485,8 +501,13 @@ class HttpServer {
         }
 
         /// Provides the current client
-        WiFiClient &client() {
-            return *client_ptr;
+        Client &client() {
+            return connection_ptr->client();
+        }
+
+        /// Provides the current connection: a copy can be used to send data after the callback has ended
+        HttpConnection &connection() {
+            return *connection_ptr;
         }
 
         /// Provides true if the server has been started
@@ -497,7 +518,10 @@ class HttpServer {
         /// Determines the local ip address 
         const char *localHost() {
             // not cached: it is only valid after we are connected and it might change
-            local_host = WiFi.localIP().toString().c_str();
+            IPAddress &ip = localIP();
+            char address[16];
+            snprintf(address, sizeof(address), "%d.%d.%d.%d", ip[0], ip[1], ip[2], ip[3]);
+            local_host = address;
             return local_host.c_str();
         }
 
@@ -509,6 +533,12 @@ class HttpServer {
         void setTimeout(int timeout){
             this->timeout = timeout;
         }   
+
+        /// Defines the maximum number of connected clients which have not sent their request yet: the default is 5.
+        /// Use a lower value if your network hardware supports only a few connections: e.g. 4 for the W5100
+        void setMaxPendingClients(int count){
+            max_pending_clients = count<1 ? 1 : count;
+        }
 
         /// Defines how long (in milliseconds) we wait for the request of a connected client
         void setRequestTimeout(unsigned long timeout){
@@ -533,10 +563,9 @@ class HttpServer {
          * @brief Connected client which has not sent any data yet
          */
         struct PendingClient {
-            WiFiClient client;
+            HttpConnection client;
             unsigned long start = 0;
         };
-        static const int MaxPendingClients = 5;
 
         // data
         HttpRequestHeader request_header;
@@ -547,8 +576,11 @@ class HttpServer {
         List<PendingClient> pending_clients;
         Extension *open_extension = nullptr;
         HttpLock lock;
-        WiFiClient *client_ptr = nullptr;
-        WiFiServer *server_ptr = nullptr;
+        HttpConnection *connection_ptr = nullptr;
+        HttpNetworkServer *server_ptr = nullptr;
+        IPAddress local_ip;
+        bool is_local_ip_defined = false;
+        int max_pending_clients = 5;
         bool is_active = false;
         Vector<char> buffer{0};
         Str local_host;
@@ -581,14 +613,12 @@ class HttpServer {
 
         /// The request might arrive later than the connection: so we just remember the client
         void acceptClient(){
-            WiFiClient client = server_ptr->accept();
-            if (!client.connected()) return;
-#ifdef ESP32
-            client.setNoDelay(true);
-#endif
+            HttpConnection client = server_ptr->accept();
+            if (!client.isDefined()) return;
+            client.setNoDelay();
             // available() is blocking on some platforms: a client w/o request must not delay the others
             client.setTimeout(1);
-            if (pending_clients.size()>=(size_t)MaxPendingClients){
+            if (pending_clients.size()>=(size_t)max_pending_clients){
                 HttpLogger.log(Warning,"too many clients without request");
                 pending_clients.front().client.stop();
                 pending_clients.pop_front();
@@ -600,7 +630,7 @@ class HttpServer {
         }
 
         /// Provides the first client which has sent some data
-        bool nextClient(WiFiClient &result){
+        bool nextClient(HttpConnection &result){
             for (int pos=0; pos<(int)pending_clients.size();){
                 PendingClient &pending = pending_clients[pos];
                 bool has_data = pending.client.available()>0;
@@ -622,7 +652,7 @@ class HttpServer {
 
         /// Writes the data to the actual client: returns false if this was not possible
         bool write(const char* data, size_t len){
-            return writeAll(*client_ptr, (const uint8_t*)data, len) == len;
+            return writeAll(client(), (const uint8_t*)data, len) == len;
         }
 
         /// Converts null to an empty string

@@ -1,6 +1,6 @@
 #pragma once
 #include "Server/Url.h"
-#include "Server/HttpRequest.h"
+#include "Client/HttpRequest.h"
 
 namespace tinyhttp {
 
@@ -14,6 +14,11 @@ class HttpTunnel {
             HttpLogger.log(Info,"HttpTunnel: %s", url);
             v_url.setUrl(url);
             v_mime = mime;
+        }
+
+        /// Uses the indicated client for the requests: e.g. an EthernetClient
+        HttpTunnel(Client &client, const char* url, const char* mime="text/html") : HttpTunnel(url, mime) {
+            v_request.setClient(client);
         }
 
         /// Executes the get request

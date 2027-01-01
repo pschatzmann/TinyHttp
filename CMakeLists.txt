@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.11...3.19)
 # Project name and a few useful settings. Other commands can pick up the results
 project(
   TinyHttp
-  VERSION 0.4.1
+  VERSION 0.5.0
   DESCRIPTION "TinyHttp (Arduino) Library"
   LANGUAGES CXX)
 

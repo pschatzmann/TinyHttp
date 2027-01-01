@@ -3,7 +3,7 @@
 #include "Server/HttpChunkWriter.h"
 #include "Server/HttpLock.h"
 #include "Server/HttpStreamedOutput.h"
-#include "WiFi.h"
+#include "Server/HttpNetwork.h"
 #include "Basic/List.h"
 #include "Basic/Str.h"
 
@@ -46,17 +46,17 @@ class HttpStreamedMultiOutput : public HttpStreamedOutput {
         }
 
         // checks if the client is valid
-        virtual bool isValid(WiFiClient &client){
+        virtual bool isValid(const HttpConnection &client){
             return client.connected();
         }
 
         // content that is written when the request is opened
-        virtual void open(WiFiClient &client){
+        virtual void open(const HttpConnection &client){
             open(client, nullptr, 0);
         }
 
         // the header is only written to the new client and before any other output
-        virtual void open(WiFiClient &client, const uint8_t* header, int headerLen){
+        virtual void open(const HttpConnection &client, const uint8_t* header, int headerLen){
             HttpLogger.log(Info,"HttpStreamedMultiOutput::open");
             HttpLockGuard guard(lock);
             if (client.connected()){
@@ -94,7 +94,7 @@ class HttpStreamedMultiOutput : public HttpStreamedOutput {
         virtual void close() {
             HttpLockGuard guard(lock);
             for (auto i = clients.begin(); i != clients.end(); ++i) {
-                WiFiClient &client = *i;
+                HttpConnection &client = *i;
                 if (isValid(client)){
                     writer.writeChunk(client, end);
                     writer.writeEnd(client);
@@ -132,7 +132,7 @@ class HttpStreamedMultiOutput : public HttpStreamedOutput {
     protected:
         HttpChunkWriter writer;
         HttpLock lock;
-        List<WiFiClient> clients;
+        List<HttpConnection> clients;
         Str history;
         int max_history_length;
         const char *start = nullptr;
@@ -148,7 +148,7 @@ class HttpStreamedMultiOutput : public HttpStreamedOutput {
             int end_len = lineEnd==nullptr ? 0 : strlen(lineEnd);
             cleanup();
             for (auto i = clients.begin(); i != clients.end(); ++i) {
-                WiFiClient &client = *i;
+                HttpConnection &client = *i;
                 if (writer.writeChunk(client, str, len, lineEnd, end_len) != len+end_len){
                     HttpLogger.log(Warning,"HttpStreamedMultiOutput::write failed");
                     client.stop();
