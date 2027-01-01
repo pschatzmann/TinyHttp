@@ -151,7 +151,7 @@ Further extension examples can be found in the [examples directory](https://gith
 
 ## Documentation
 
-- Here is the [Class Documentation](https://pschatzmann.github.io/TinyHttp/html/annotated.html). 
+- Here is the [Class Documentation](https://pschatzmann.github.io/TinyHttp/annotated.html). 
 - Please also check out the [Information in the Wiki](https://github.com/pschatzmann/TinyHttp/wiki) and [my TinyHttp Blogs](https://www.pschatzmann.ch/home/tag/tinyhttp/)
 
 
